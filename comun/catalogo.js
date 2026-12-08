@@ -1,6 +1,7 @@
 /* CATÁLOGO COMÚN de alimentos: el mismo para todas las páginas. Aquí no va nada de ninguna persona.
-   Origen: la cesta habitual de la tienda online de Mercadona, con los valores transcritos a mano de la foto de cada
+   Origen: la lista «Claude» de la tienda online de Mercadona, con los valores transcritos a mano de la foto de cada
    etiqueta (por 100 g o 100 ml). Lo fresco sin etiqueta lleva valores medios de tablas de composición («tablas»).
+   La lista manda: lo que se quita de ella sale del catálogo y lo que se añade entra en la siguiente revisión.
    Revisarlo cada 3 meses o cuando cambie un envase: cambiar «revisado» y la fecha de los productos tocados.
 
    productos[id] = { n: nombre, g: grupo, f: frecuencia, i: icono, ud: [singular, plural, gramos por unidad],
@@ -16,11 +17,12 @@ window.CATALOGO = {
 
   grupos: [
     ["prot", "Proteína: carne, pescado y huevo"],
+    ["leg", "Legumbres"],
     ["lac", "Lácteos y postres con proteína"],
-    ["hc", "Pan, arroz, pasta y patata"],
-    ["verd", "Verdura y cremas"],
+    ["hc", "Pan, pasta y otros hidratos"],
+    ["verd", "Verdura y ensalada"],
     ["fruta", "Fruta"],
-    ["extra", "Aceite, salsas y otros"]
+    ["extra", "Aceite, café y otros"]
   ],
 
   productos: {
@@ -34,61 +36,66 @@ window.CATALOGO = {
     m18817: { n: "Salmón al natural (lata)", g: "prot", f: "aveces", i: "lata", ud: ["lata", "latas", 50], p: [143, 17, 1.8, 7.5], est: "escurrido", fu: "etiqueta", nota: "Pescado azul: buena fuente de omega-3." },
     m30167: { n: "Huevos", g: "prot", f: "aveces", i: "huevo", ud: ["huevo", "huevos", 50], p: [150, 12.5, 0, 11.1], est: "sin cáscara", fu: "etiqueta", nota: "Los de la caja son de tamaños distintos: unos 50 g sin cáscara de media." },
     m31312: { n: "Claras de huevo líquidas", g: "prot", f: "diario", i: "botella", ud: ["clara", "claras", 33], p: [42, 11, 0.5, 0.5], est: "tal cual", fu: "etiqueta", nota: "La botella trae marcas: cada raya es una clara (unos 33 ml)." },
+    m56661: { n: "Tiras de pechuga de pollo 99%", g: "prot", f: "aveces", i: "bolsa", ud: ["paquete", "paquetes", 140], p: [107, 23.4, 0.6, 1.2], est: "tal cual", fu: "etiqueta", nota: "Ya cocinadas. Es fiambre: 1,8 g de sal por 100 g." },
+    m56652: { n: "Tiras de pechuga de pollo 99% al horno", g: "prot", f: "aveces", i: "bolsa", ud: ["paquete", "paquetes", 140], p: [107, 23.4, 0.6, 1.2], est: "tal cual", fu: "etiqueta", nota: "Ya cocinadas. Es fiambre: 1,8 g de sal por 100 g." },
     m5710:  { n: "Pechuga de pavo 92% en lonchas", g: "prot", f: "ocasional", i: "loncha", ud: ["loncha", "lonchas", 20], p: [89, 19.5, 1, 1.3], est: "tal cual", fu: "etiqueta", nota: "Carne procesada con 1,9 g de sal por 100 g. Peso de la loncha aproximado." },
-    m86444: { n: "Lomo embuchado en lonchas", g: "prot", f: "ocasional", i: "loncha", ud: ["paquetito", "paquetitos", 37.5], p: [199, 38, 0.5, 5], est: "tal cual", fu: "etiqueta", nota: "Carne procesada con 3 g de sal por 100 g. Viene en 4 paquetitos de 37,5 g." },
+
+    // Legumbres
+    m26030: { n: "Lenteja cocida (tarro)", g: "leg", f: "aveces", i: "tarrina", ud: ["tarro", "tarros", 400], p: [89, 8.2, 10.7, 0.4], est: "escurrido", fu: "etiqueta", nota: "Medio tarro escurrido es un plato. Lávalas antes: el líquido lleva la sal." },
+    m26029: { n: "Garbanzo cocido (tarro)", g: "leg", f: "aveces", i: "tarrina", ud: ["tarro", "tarros", 400], p: [90, 5.5, 9.5, 2.2], est: "escurrido", fu: "etiqueta", nota: "Medio tarro escurrido es un plato. Lávalos antes: el líquido lleva la sal." },
 
     // Lácteos
     m20908: { n: "Postre lácteo natural +Proteínas (12 g)", g: "lac", f: "diario", i: "tarrina", ud: ["tarrina", "tarrinas", 120], p: [52, 10, 3.1, 0.3], est: "tal cual", fu: "etiqueta" },
     m21256: { n: "Postre lácteo natural +Proteínas, bote de 500 g", g: "lac", f: "diario", i: "tarrina", ud: ["bote", "botes", 500], p: [52, 10, 3.1, 0.3], est: "tal cual", fu: "etiqueta" },
     m51071: { n: "Queso fresco batido 0%", g: "lac", f: "diario", i: "tarrina", ud: ["tarrina", "tarrinas", 500], p: [46, 8, 3.5, 0.3], est: "tal cual", fu: "etiqueta" },
-    m21358: { n: "Yogur griego natural ligero 2%", g: "lac", f: "diario", i: "tarrina", ud: ["ración de 125 g", "raciones de 125 g", 125], p: [60, 5.8, 4.7, 2], est: "tal cual", fu: "etiqueta", nota: "Bote de 1 kg: 125 g son la medida de un yogur normal." },
-    m20029: { n: "Kéfir natural sabor suave", g: "lac", f: "diario", i: "vaso", ud: ["vaso", "vasos", 200], p: [74, 3.9, 5.1, 4.2], est: "tal cual", fu: "etiqueta" },
-    m10381: { n: "Leche semidesnatada", g: "lac", f: "diario", i: "vaso", ud: ["vaso", "vasos", 250], p: [46, 3.2, 4.7, 1.6], est: "tal cual", fu: "tablas" },
-    m12753: { n: "Bebida láctea fresa y plátano +Proteínas", g: "lac", f: "aveces", i: "vaso", ud: ["vaso", "vasos", 250], p: [48, 7, 4.2, 0.4], est: "tal cual", fu: "etiqueta", nota: "Un vaso de 250 g da 17,4 g de proteína. Lleva edulcorante." },
+    m52409: { n: "Queso fresco de Burgos 0% (tarrinas pequeñas)", g: "lac", f: "diario", i: "tarrina", ud: ["tarrinita", "tarrinitas", 62.5], p: [67, 12, 3.9, 0.4], est: "tal cual", fu: "etiqueta", nota: "Una tarrinita son 42 kcal y 7,5 g de proteína." },
+    m52407: { n: "Queso fresco de Burgos 0% (tarrinas de 250 g)", g: "lac", f: "diario", i: "tarrina", ud: ["tarrina", "tarrinas", 250], p: [67, 12, 3.9, 0.4], est: "tal cual", fu: "etiqueta" },
     m21151: { n: "Postre lácteo mango y maracuyá +Proteínas", g: "lac", f: "aveces", i: "tarrina", ud: ["tarrina", "tarrinas", 120], p: [56, 8.3, 5.8, 0.3], est: "tal cual", fu: "etiqueta", nota: "Lleva azúcar añadido además de edulcorante." },
     m52855: { n: "Postre lácteo sabor coco +Proteínas", g: "lac", f: "aveces", i: "tarrina", ud: ["tarrina", "tarrinas", 120], p: [61, 8.3, 5.7, 0.5], est: "tal cual", fu: "etiqueta", nota: "Lleva azúcar añadido además de edulcorante." },
     m21073: { n: "Postre lácteo con arándanos +Proteínas", g: "lac", f: "aveces", i: "tarrina", ud: ["tarrina", "tarrinas", 120], p: [53, 8.3, 5, 0.3], est: "tal cual", fu: "etiqueta", nota: "Lleva azúcar añadido además de edulcorante." },
     m20996: { n: "Postre lácteo con fresa +Proteínas", g: "lac", f: "aveces", i: "tarrina", ud: ["tarrina", "tarrinas", 120], p: [53, 8.3, 5, 0.3], est: "tal cual", fu: "etiqueta", nota: "Lleva azúcar añadido además de edulcorante." },
-    m21061: { n: "Natillas de chocolate +Proteínas", g: "lac", f: "aveces", i: "tarrina", ud: ["tarrina", "tarrinas", 120], p: [81, 8.4, 8.7, 1.1], est: "tal cual", fu: "etiqueta", nota: "8 g de azúcares por tarrina." },
+    m12753: { n: "Bebida láctea fresa y plátano +Proteínas (1 kg)", g: "lac", f: "aveces", i: "vaso", ud: ["vaso", "vasos", 250], p: [48, 7, 4.2, 0.4], est: "tal cual", fu: "etiqueta", nota: "Un vaso de 250 g da 17,4 g de proteína. Lleva edulcorante." },
+    m19985: { n: "Bebida láctea stracciatella +Proteínas (botellita)", g: "lac", f: "aveces", i: "botella", ud: ["botellita", "botellitas", 280], p: [52, 7.3, 4.1, 0.7], est: "tal cual", fu: "etiqueta", nota: "Una botellita: 146 kcal y 20 g de proteína." },
+    m21378: { n: "Bebida láctea tropical +Proteínas (botellita)", g: "lac", f: "aveces", i: "botella", ud: ["botellita", "botellitas", 280], p: [50, 7.2, 4.3, 0.4], est: "tal cual", fu: "etiqueta", nota: "Una botellita: 141 kcal y 20 g de proteína." },
+    m35847: { n: "Bebida láctea açaí y plátano +Proteínas (botellita)", g: "lac", f: "aveces", i: "botella", ud: ["botellita", "botellitas", 280], p: [51, 7.3, 4.2, 0.4], est: "tal cual", fu: "etiqueta", nota: "Una botellita: 142 kcal y 20 g de proteína." },
+    m21333: { n: "Bebida láctea fresa +Proteínas (botellita)", g: "lac", f: "aveces", i: "botella", ud: ["botellita", "botellitas", 280], p: [50, 7.2, 4.2, 0.4], est: "tal cual", fu: "etiqueta", nota: "Una botellita: 140 kcal y 20 g de proteína." },
     m51230: { n: "Mozzarella fresca «light»", g: "lac", f: "aveces", i: "huevo", ud: ["bola", "bolas", 125], p: [153, 17, 1, 9], est: "escurrido", fu: "etiqueta", nota: "«Light» solo frente a la normal: una bola son 191 kcal y 7,5 g de grasa saturada." },
-    m50546: { n: "Queso en lonchas cremoso «light»", g: "lac", f: "aveces", i: "loncha", ud: ["loncha", "lonchas", 25], p: [267, 27, 1.6, 17], est: "tal cual", fu: "etiqueta", nota: "«Light» solo frente al normal: 67 kcal por loncha, la mitad de su grasa es saturada." },
+    m51110: { n: "Queso rallado mozzarella para pizza", g: "lac", f: "aveces", i: "punado", ud: ["puñado pequeño", "puñados pequeños", 20], p: [283, 21, 2.5, 21], est: "tal cual", fu: "etiqueta", nota: "Puñado aproximado. 13 g de grasa saturada por 100 g: poco cunde mucho." },
 
-    // Pan, arroz, pasta y patata
+    // Pan, pasta y otros hidratos
     m14961: { n: "Pan de molde de espelta 100% integral", g: "hc", f: "diario", i: "rebanada", ud: ["rebanada", "rebanadas", 34], p: [240, 12, 35, 4.1], est: "tal cual", fu: "etiqueta" },
     m82302: { n: "Pan de molde con 55% de centeno", g: "hc", f: "diario", i: "rebanada", ud: ["rebanada", "rebanadas", 45], p: [265, 10, 35, 7.8], est: "tal cual", fu: "etiqueta", nota: "Su rebanada pesa más que la de espelta: 119 kcal frente a 82." },
+    m40339: { n: "Panecillos", g: "hc", f: "aveces", i: "rebanada", ud: ["panecillo", "panecillos", 45], p: [259, 8.2, 53, 1.1], est: "tal cual", fu: "etiqueta", nota: "Harina refinada: 117 kcal y poca fibra." },
     m80942: { n: "Tortillas de trigo integrales", g: "hc", f: "diario", i: "rebanada", ud: ["tortilla", "tortillas", 36], p: [270, 9.3, 41, 5.8], est: "tal cual", fu: "etiqueta", nota: "Kcal calculadas a partir de la etiqueta." },
-    m61302: { n: "Arroz para microondas (bolsitas)", g: "hc", f: "diario", i: "bolsa", ud: ["bolsita", "bolsitas", 167], p: [126, 2.7, 28, 0.3], est: "cocido", fu: "etiqueta" },
-    m12756: { n: "Arroz con verduras para microondas (bolsitas)", g: "hc", f: "diario", i: "bolsa", ud: ["bolsita", "bolsitas", 200], p: [101, 2.8, 21, 0.4], est: "cocido", fu: "etiqueta" },
     m35777: { n: "Macarrón integral", g: "hc", f: "diario", i: "plato", ud: ["plato normal", "platos normales", 70], p: [345, 13.5, 62, 2.4], est: "en seco", fu: "etiqueta", nota: "Un plato normal son 60–80 g en seco (AESAN). Pesa una vez el vaso con el que lo midas." },
-    m69484: { n: "Patatas para microondas", g: "hc", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 400], p: [70, 1.7, 15.7, 0.1], est: "tal cual", fu: "etiqueta" },
-    m69465: { n: "Batatas para microondas", g: "hc", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 400], p: [86, 1.6, 20, 0.1], est: "tal cual", fu: "tablas" },
+    m6344:  { n: "Hélices con vegetales", g: "hc", f: "diario", i: "plato", ud: ["plato normal", "platos normales", 70], p: [346, 13, 68, 1.5], est: "en seco", fu: "etiqueta", nota: "Un plato normal son 60–80 g en seco (AESAN)." },
+    m6175:  { n: "Gnocchi de patata (pasta fresca)", g: "hc", f: "aveces", i: "bolsa", ud: ["paquete", "paquetes", 500], p: [174, 4.5, 37.6, 0.4], est: "tal cual", fu: "etiqueta", nota: "Medio paquete (250 g) es un plato: 435 kcal." },
+    m86483: { n: "Tortitas de legumbres y arroz", g: "hc", f: "aveces", i: "bolsa", ud: ["paquetito", "paquetitos", 27.3], p: [366, 25, 55, 3.1], est: "tal cual", fu: "etiqueta", nota: "Cada paquetito: 100 kcal y 7 g de proteína." },
 
-    // Verdura y cremas
-    m61261: { n: "Brócoli (congelado)", g: "verd", f: "diario", i: "plato", ud: ["plato", "platos", 200], p: [29, 3, 1.8, 0.4], est: "tal cual", fu: "etiqueta" },
-    m61034: { n: "Parrillada de verduras con batata (congelada)", g: "verd", f: "diario", i: "plato", ud: ["bolsa", "bolsas", 400], p: [55, 2.2, 10, 0], est: "tal cual", fu: "etiqueta" },
-    m11617: { n: "Wok de verduras (congelado)", g: "verd", f: "diario", i: "plato", ud: ["bolsa", "bolsas", 450], p: [59, 2.5, 5.3, 2.5], est: "tal cual", fu: "etiqueta" },
-    m35653: { n: "Pisto de verduras (congelado)", g: "verd", f: "diario", i: "plato", ud: ["bolsa", "bolsas", 450], p: [60, 1.7, 7.2, 2.2], est: "tal cual", fu: "etiqueta" },
-    m61065: { n: "Salteado de verduras (congelado)", g: "verd", f: "diario", i: "plato", ud: ["bolsa", "bolsas", 600], p: null, est: "tal cual", fu: "etiqueta", nota: "Etiqueta pendiente de leer." },
+    // Verdura y ensalada
+    m61283: { n: "Judía verde plana (congelada)", g: "verd", f: "diario", i: "plato", ud: ["plato", "platos", 200], p: [31, 1.9, 4.2, 0.2], est: "tal cual", fu: "etiqueta" },
+    m16313: { n: "Judías verdes planas (tarro)", g: "verd", f: "diario", i: "tarrina", ud: ["tarro", "tarros", 360], p: [17, 0.9, 3, 0], est: "escurrido", fu: "etiqueta" },
+    m69423: { n: "Salteado de pimientos y cebolla", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 400], p: [37, 1, 6.9, 0.2], est: "tal cual", fu: "etiqueta" },
     m69463: { n: "Salteado de verduras para microondas", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 400], p: null, est: "tal cual", fu: "etiqueta", nota: "Unas 37 kcal por 100 g; el resto de la etiqueta, pendiente." },
-    m69697: { n: "Ensalada de canónigos y rúcula", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 100], p: [26, 2.1, 2.4, 0.6], est: "tal cual", fu: "etiqueta" },
-    m69719: { n: "Canónigos lavados", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 125], p: null, est: "tal cual", fu: "etiqueta", nota: "Verdura de hoja: muy pocas calorías. Etiqueta pendiente de leer." },
+    m69937: { n: "Tomate de ensalada", g: "verd", f: "diario", i: "pieza", ud: ["tomate", "tomates", 200], p: [20, 0.9, 3.5, 0.2], est: "tal cual", fu: "tablas" },
+    m69990: { n: "Tomates cherry", g: "verd", f: "diario", i: "punado", ud: ["puñado", "puñados", 100], p: [20, 0.9, 3.5, 0.2], est: "tal cual", fu: "tablas", nota: "Unos 8–10 tomatitos." },
     m69669: { n: "Zanahorias", g: "verd", f: "diario", i: "pieza", ud: ["zanahoria", "zanahorias", 80], p: [37, 0.9, 7.5, 0.2], est: "pelada", fu: "tablas" },
-    m8448:  { n: "Crema de pollo con verduras (brik)", g: "verd", f: "aveces", i: "brik", ud: ["vaso", "vasos", 250], p: [47, 1, 4, 2.6], est: "tal cual", fu: "etiqueta", nota: "2,5 g de sal por vaso: casi la mitad de lo recomendado al día." },
-    m13499: { n: "Crema de calabaza (brik)", g: "verd", f: "aveces", i: "brik", ud: ["vaso", "vasos", 250], p: [36, 0.7, 4.9, 1.3], est: "tal cual", fu: "etiqueta", nota: "1,8 g de sal por vaso." },
-    m60308: { n: "Crema de verduras (brik)", g: "verd", f: "aveces", i: "brik", ud: ["vaso", "vasos", 250], p: [33, 0.4, 4.9, 1.3], est: "tal cual", fu: "etiqueta", nota: "1,7 g de sal por vaso." },
+    m69697: { n: "Ensalada de canónigos y rúcula", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 100], p: [26, 2.1, 2.4, 0.6], est: "tal cual", fu: "etiqueta" },
+    m69757: { n: "Ensalada de brotes tiernos", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 100], p: null, est: "tal cual", fu: "etiqueta", nota: "Verdura de hoja: muy pocas calorías. Etiqueta pendiente de leer." },
+    m69719: { n: "Canónigos", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 125], p: null, est: "tal cual", fu: "etiqueta", nota: "Verdura de hoja: muy pocas calorías. Etiqueta pendiente de leer." },
+    m69753: { n: "Rúcula", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 50], p: null, est: "tal cual", fu: "etiqueta", nota: "Verdura de hoja: muy pocas calorías. Etiqueta pendiente de leer." },
 
     // Fruta
     m3824:  { n: "Banana", g: "fruta", f: "diario", i: "pieza", ud: ["banana", "bananas", 120], p: [94, 1.2, 20, 0.3], est: "pelada", fu: "tablas", nota: "Una pieza de unos 180 g deja unos 120 g sin piel." },
     m3028:  { n: "Manzana golden", g: "fruta", f: "diario", i: "pieza", ud: ["manzana", "manzanas", 180], p: [53, 0.3, 12, 0.2], est: "sin corazón", fu: "tablas" },
+    m3119:  { n: "Pera conferencia", g: "fruta", f: "diario", i: "pieza", ud: ["pera", "peras", 180], p: [55, 0.4, 12.5, 0.1], est: "sin corazón", fu: "tablas" },
+    m3050:  { n: "Mango", g: "fruta", f: "diario", i: "pieza", ud: ["mango", "mangos", 270], p: [60, 0.8, 15, 0.4], est: "pelado y sin hueso", fu: "tablas", nota: "Una pieza de unos 400 g deja unos 270 g de pulpa: medio mango es una ración." },
     m3024:  { n: "Piña natural en rodajas", g: "fruta", f: "diario", i: "pieza", ud: ["rodaja", "rodajas", 80], p: [50, 0.5, 11.5, 0.1], est: "tal cual", fu: "tablas", nota: "Peso de la rodaja aproximado." },
-    m61093: { n: "Arándanos (congelados)", g: "fruta", f: "diario", i: "punado", ud: ["puñado", "puñados", 50], p: [52, 0.7, 11, 0], est: "tal cual", fu: "etiqueta", nota: "Puñado aproximado." },
     m14301: { n: "Fresa y plátano (congelados)", g: "fruta", f: "diario", i: "punado", ud: ["puñado", "puñados", 50], p: [54, 0.9, 11.1, 0.1], est: "tal cual", fu: "etiqueta", nota: "Puñado aproximado." },
 
-    // Aceite, salsas y otros
+    // Aceite, café y otros
     aove:   { n: "Aceite de oliva virgen extra", g: "extra", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 9], p: [899, 0, 0, 99.9], est: "tal cual", fu: "tablas", nota: "Una cucharada sopera son unos 10 ml (9 g). La grasa de referencia de la dieta mediterránea." },
-    m17330: { n: "Tomate frito sin azúcares añadidos", g: "extra", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [65, 1.5, 6.5, 3.5], est: "tal cual", fu: "etiqueta" },
-    m35343: { n: "Salsa de tomate Zero", g: "extra", f: "aveces", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [83, 1.7, 17.8, 0.5], est: "tal cual", fu: "etiqueta", nota: "Tiene más calorías que el tomate frito sin azúcares de la lista." },
-    m19820: { n: "Edulcorante líquido de stevia", g: "extra", f: "aveces", i: "botella", ud: ["dosis de 15 gotas", "dosis de 15 gotas", 1], p: [0, 0, 0, 0], est: "tal cual", fu: "etiqueta", nota: "15 gotas endulzan como 6 g de azúcar." }
+    m19940: { n: "Café en cápsula ristretto", g: "extra", f: "diario", i: "vaso", ud: ["cápsula", "cápsulas", 5.5], p: null, est: "tal cual", fu: "tablas", nota: "Solo, apenas tiene calorías: lo que suma es la leche o el azúcar que le pongas." }
   },
 
   // Medidas caseras de referencia (raciones de la AESAN, 2022). Para lo que no viene en unidades.
@@ -107,23 +114,24 @@ window.CATALOGO = {
 
   // Cambios que suman. de/a: ids de productos o texto libre. Nunca «prohibido»: lo ocasional se puede comer.
   cambios: [
-    { de: "m86444", a: ["m2787", "m18018"], porque: "La misma proteína con mucha menos sal y sin ser carne procesada. Haz unas pechugas a la plancha y córtalas en tiras para varios días." },
     { de: "m5710", a: ["m2794", "m18018"], porque: "Para el bocadillo: pavo hecho en casa o una lata de atún dan más proteína por caloría y casi nada de sal añadida." },
-    { de: "m50546", a: ["m51071"], porque: "Una loncha de queso son 67 kcal y casi la mitad de su grasa es saturada. Si te apetece, una loncha en vez de dos." },
-    { de: "m51230", a: ["m51071"], porque: "Media bola en la ensalada da el mismo gusto con la mitad de calorías." },
-    { de: "m21061", a: ["m20908", "m61093"], porque: "El postre natural con un puñado de arándanos tiene más proteína y menos azúcar que las natillas." },
+    { de: "m56661", a: ["m2787"], porque: "Las tiras ya hechas son muy cómodas, pero son fiambre con sal. Unas pechugas a la plancha cortadas en tiras te sirven para varios días." },
+    { de: "m51110", a: ["m52407", "m51230"], porque: "El queso rallado tiene 283 kcal por 100 g y mucha grasa saturada. Para la ensalada, unos dados de Burgos 0%; para gratinar, con un puñado pequeño basta." },
+    { de: "m51230", a: ["m52409"], porque: "Media bola en la ensalada da el mismo gusto con la mitad de calorías, o una tarrinita de Burgos 0% con muchas menos." },
     { de: "m21151", a: ["m20908", "m14301"], porque: "Los postres de sabores llevan azúcar añadido. El natural con fruta te deja elegir el dulzor." },
-    { de: "m35343", a: ["m17330"], porque: "El tomate frito sin azúcares de la lista tiene menos calorías (65 frente a 83 por 100 g)." },
-    { de: "m8448", a: ["m61261", "aove"], porque: "Las verduras congeladas al microondas con un hilo de aceite dan más fibra y mucha menos sal que la crema de brik." }
+    { de: "m19985", a: ["m20908", "m3824"], porque: "Las botellitas son prácticas para llevar. En casa, un postre natural con fruta da proteína parecida y eliges tú el dulzor." },
+    { de: "m40339", a: ["m14961"], porque: "El pan integral tiene más del triple de fibra y sacia más: 82 kcal la rebanada frente a 117 el panecillo." },
+    { de: "m6175", a: ["m26030", "m26029"], porque: "Si un día quieres un plato de hidratos con más proteína y fibra, medio tarro de legumbre." }
   ],
 
-  // Para añadir a la cesta: faltan grupos que la AESAN recomienda a diario o varias veces por semana.
+  // Para añadir a la lista: cosas que la mejorarían. Ninguna es obligatoria.
   sugeridos: [
-    ["Garbanzos o lentejas cocidos en bote", "La lista no tiene legumbres y la AESAN recomienda al menos 4 raciones por semana. Lávalos antes y tendrás proteína y fibra en 2 minutos."],
-    ["Nueces naturales", "Un puñado (20–30 g) varias veces por semana: grasa de calidad sin cocinar nada."],
+    ["Arroz para microondas en bolsitas", "Se contaba por bolsitas sin pesar nada y ya no está en la lista: el arroz es el único hidrato básico que falta."],
+    ["Brócoli o espinacas congelados", "Verdura verde lista en 5 minutos. La lista tiene mucha ensalada y poca verdura para cocinar."],
     ["Sardinas o caballa en lata", "Pescado azul tan cómodo como el atún, con más omega-3."],
+    ["Nueces naturales", "Un puñado (20–30 g) varias veces por semana: grasa de calidad sin cocinar nada."],
     ["Copos de avena", "Un hidrato fácil de medir a cucharadas para el desayuno."],
-    ["Tomate triturado natural", "Base de salsa con muy pocas calorías: se le añade el aceite que toque."],
-    ["Fruta fresca de temporada", "Variar la fruta (naranjas y mandarinas en invierno) cuenta para las 2–3 piezas al día."]
+    ["Mandarinas o naranjas", "Fruta de temporada en invierno: variar la fruta cuenta para las 2–3 piezas al día."],
+    ["Yogur natural o kéfir", "Lácteo sin azúcar ni edulcorante para alternar con los postres +Proteínas."]
   ]
 };

@@ -68,10 +68,10 @@ window.PLAN = {
     // index.html. Cada item es [cuántas unidades, id del catálogo]; si el id no está en el catálogo, se muestra el texto.
     // Admite fracciones: 0.5 (½), 0.25 (¼), 0.75 (¾), 1/3 (⅓) y 2/3 (⅔). Las calorías se calculan con el catálogo: revisa que el total cuadre con «total».
     sinPesar: [
-      { comida: "Desayuno", hora: "8:00", items: [[2, "m14961"], [1, "m20908"], [1, "m3824"]] },
-      { comida: "Comida", hora: "14:00", items: [[1, "m61302"], [1.5, "m2787"], [0.5, "m61034"], [1, "aove"]] },
-      { comida: "Merienda", hora: "17:30", items: [[1, "m21358"], [1, "m61093"], [1, "Un puñado de nueces"]] },
-      { comida: "Cena", hora: "21:00", items: [[0.5, "m69484"], [2, "m30167"], [1, "m69697"], [1, "aove"]], nota: "Ejemplo de nota: la patata y los huevos se pueden hacer juntos en la sartén." }
+      { comida: "Desayuno", hora: "8:00", items: [[3, "m14961"], [2, "m52409"], [1, "m3824"], [1, "aove"]] },
+      { comida: "Comida", hora: "14:00", items: [[1.5, "m6344"], [1.5, "m2787"], [0.5, "m69423"], [1.5, "aove"], [1, "m3028"]] },
+      { comida: "Merienda", hora: "17:30", items: [[1, "m20908"], [2, "m14301"], [1, "m86483"]] },
+      { comida: "Cena", hora: "21:00", items: [[0.75, "m26029"], [2, "m30167"], [1, "m69937"], [1, "aove"], [2, "m14961"]], nota: "Ejemplo de nota: los garbanzos y los huevos se pueden saltear juntos en la sartén." }
     ],
     equivalencias: [
       ["Hidratos", "c", ["90 g de arroz = 90 g de pasta = 350 g de patata = 120 g de pan"]],

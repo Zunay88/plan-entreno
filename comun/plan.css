@@ -90,3 +90,47 @@ svg text.fin{font-size:12px;font-weight:700;fill:var(--ink)}
 .btn.peligro{background:var(--warn)}
 .confirma{border:1px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:10px 12px;margin-top:10px}
 .confirma p{margin:0}
+/* Foco visible con teclado en todos los botones y enlaces */
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* Comida: botones Con báscula / Sin pesar / Intercambios */
+:root{--diario:#0f766e;--diario-soft:#e6f3f1;--aveces:#8a5a00;--aveces-soft:#fbf1dc;--ocasional:#5b4e7a;--ocasional-soft:#efecf5}
+.tabs2.sub{margin:0 0 12px}
+.tabs2.sub button{flex:1 1 0;font-weight:600;padding:8px 10px}
+/* Frecuencias: tres tonos, ninguno rojo (nada está prohibido) */
+.frec{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:700;white-space:nowrap;vertical-align:1px}
+.frec.diario{background:var(--diario-soft);color:var(--diario)}
+.frec.aveces{background:var(--aveces-soft);color:var(--aveces)}
+.frec.ocasional{background:var(--ocasional-soft);color:var(--ocasional)}
+/* Sin pesar: la cantidad manda; icono de la unidad y, debajo, gramos y calorías */
+.ico{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.racion{display:grid;grid-template-columns:3rem 30px 1fr;gap:4px 10px;align-items:start;padding:10px 0;border-top:1px dashed var(--line)}
+.racion .cant{font-size:1.75rem;font-weight:800;line-height:1;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums;padding-top:2px}
+.racion .pic{color:var(--muted);padding-top:2px}
+.racion .que b{font-size:1.02rem}
+.racion .que .nom{display:block}
+.racion .que small{display:block;color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums}
+.racion .que small.nota{font-style:italic}
+.toma .cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.toma .cab h2{margin:0 0 4px}
+.toma .hora{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.suma{margin:8px 0 0;padding-top:8px;border-top:2px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}
+.card > .suma:first-of-type{border-top:0}
+details .racion:first-of-type{border-top:0}
+.medidas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.medida{display:flex;gap:10px;align-items:center;background:#f1efeb;border-radius:10px;padding:10px 12px}
+.medida .ico{flex:none;color:var(--accent)}
+.medida b{display:block;font-size:.92rem}
+.medida span{color:var(--muted);font-size:.85rem}
+.fuente{color:var(--muted);font-size:.8rem;margin:4px 2px 16px}
+/* Intercambios */
+.leyfrec{display:grid;gap:8px}
+.leyfrec div{display:flex;gap:10px;align-items:baseline}
+.leyfrec .frec{min-width:6.5rem;text-align:center}
+.cambio{padding:12px 0;border-top:1px solid var(--line)}
+.cambio p{margin:0}
+.cambio .a{margin-top:2px}
+.cambio .porque{color:var(--muted);font-size:.9rem;margin-top:4px}
+h2 .frec{font-size:.95rem;padding:3px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 8px;font-size:.86rem;background:var(--card)}
+.chip .ico{width:18px;height:18px;color:var(--muted)}

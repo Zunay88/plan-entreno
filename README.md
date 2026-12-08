@@ -12,7 +12,11 @@ expediente privado.
 ## Estructura
 - `comun/plan.js` y `comun/plan.css`: la página, igual para todos. Un arreglo aquí llega a todos los planes.
 - `<alias>/datos.js`: el plan de cada persona (`window.PLAN`).
-- `<alias>/index.html`: cáscara que carga los dos anteriores; es igual en todas las carpetas.
+- `comun/catalogo.js`: alimentos de la lista de la compra común, con la unidad fácil de contar de cada uno (rebanada,
+  bolsita, lata…), sus valores por 100 g transcritos de la etiqueta y su frecuencia (a diario, a veces, ocasional).
+  Revisarlo cada 3 meses o cuando cambie un envase. **No cambiar el `id` de un producto** que use algún plan.
+- `<alias>/index.html`: cáscara que carga los anteriores; es igual en todas las carpetas. Sin la línea de
+  `catalogo.js`, la pestaña Comida se ve como antes (sin «Sin pesar» ni «Intercambios»).
 - `ejemplo/`: un plan con **datos inventados**, para probar la plantilla y como punto de partida de un alta nueva.
 - `index.html` de la raíz: redirige a `g/`, porque fue el primer enlace que se repartió.
 
@@ -43,6 +47,10 @@ al plan con el mismo `id`.
   con lo que haya y avisa de lo que no se puede leer) y borrar todo lo de ese plan, con confirmación en la página.
   Recordar en cada revisión que descarguen una copia: el navegador no guarda copia de seguridad.
 - **Cargas:** lo que hizo la última vez bajo cada serie y qué toca hoy según la doble progresión.
+- **Comida › Sin pesar:** el día tipo en unidades (`comida.sinPesar` en `datos.js`, explicado en `ejemplo/datos.js`),
+  con gramos y calorías calculados con el catálogo, más cuánto es cada unidad y las medidas caseras de la AESAN.
+  Comprobar que el total del día cuadra con `comida.total` antes de subirlo.
+- **Comida › Intercambios:** frecuencias, «cambios que suman» y productos que conviene añadir. Nunca «prohibido».
 - Cambiar el formato de la copia o de las claves obliga a migrar los datos guardados: no hacerlo sin una migración.
 
 ## Probar cambios

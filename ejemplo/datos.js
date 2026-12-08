@@ -64,6 +64,15 @@ window.PLAN = {
       ["Cena", "21:00", "200 g de patata · 2 huevos · ensalada · 10 g de aceite de oliva"]
     ],
     tipComida: "Ejemplo: si un día sales a cenar, no hace falta compensarlo al día siguiente.",
+    // OPCIONAL: el día tipo en unidades fáciles de contar (pestaña Comida › Sin pesar). Necesita comun/catalogo.js en
+    // index.html. Cada item es [cuántas unidades, id del catálogo]; si el id no está en el catálogo, se muestra el texto.
+    // Admite fracciones: 0.5 (½), 0.25 (¼), 0.75 (¾), 1/3 (⅓) y 2/3 (⅔). Las calorías se calculan con el catálogo: revisa que el total cuadre con «total».
+    sinPesar: [
+      { comida: "Desayuno", hora: "8:00", items: [[2, "m14961"], [1, "m20908"], [1, "m3824"]] },
+      { comida: "Comida", hora: "14:00", items: [[1, "m61302"], [1.5, "m2787"], [0.5, "m61034"], [1, "aove"]] },
+      { comida: "Merienda", hora: "17:30", items: [[1, "m21358"], [1, "m61093"], [1, "Un puñado de nueces"]] },
+      { comida: "Cena", hora: "21:00", items: [[0.5, "m69484"], [2, "m30167"], [1, "m69697"], [1, "aove"]], nota: "Ejemplo de nota: la patata y los huevos se pueden hacer juntos en la sartén." }
+    ],
     equivalencias: [
       ["Hidratos", "c", ["90 g de arroz = 90 g de pasta = 350 g de patata = 120 g de pan"]],
       ["Proteína", "p", ["150 g de pollo = 150 g de pavo = 180 g de merluza = 4 claras + 1 huevo"]],

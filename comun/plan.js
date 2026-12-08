@@ -99,8 +99,24 @@
   })();
 
   // ---------- Comida ----------
+  // Con comun/catalogo.js cargado, la pestaña se parte en tres: el plan con báscula, el plan en unidades fáciles de
+  // contar y los intercambios. Sin él (index.html antiguo), se ve como siempre.
+  var K = window.CATALOGO && window.CATALOGO.productos ? window.CATALOGO : null;
+  var cajasComida = null;
+  if (K) (function(){
+    var s = secciones.comida, botones = el("div", null, "tabs2 sub"); s.appendChild(botones);
+    cajasComida = {};
+    [["dia","Con báscula"],["sinpesar","Sin pesar"],["cambios","Intercambios"]].forEach(function(t, i){
+      var b = el("button", t[1]); b.type = "button"; b.dataset.caja = t[0]; b.setAttribute("aria-pressed", i === 0 ? "true" : "false"); botones.appendChild(b);
+      var c = el("div"); c.hidden = i !== 0; cajasComida[t[0]] = c; s.appendChild(c);
+    });
+    botones.addEventListener("click", function(ev){
+      var b = ev.target.closest("button"); if (!b) return;
+      botones.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); cajasComida[x.dataset.caja].hidden = x !== b; });
+    });
+  })();
   (function(){
-    var C = P.comida, s = secciones.comida;
+    var C = P.comida, s = cajasComida ? cajasComida.dia : secciones.comida;
     var c1 = card("Tus números al día"), bar = el("div", null, "bar"); bar.setAttribute("aria-hidden", "true");
     // macros: [nombre, gramos, kcal, % de la barra, color]. Sin g/kg a propósito: junto a los gramos revela el peso.
     C.macros.forEach(function(m){ var d = el("div"); d.style.width = m[3] + "%"; d.style.background = "var(--" + m[4] + ")"; bar.appendChild(d); });
@@ -124,6 +140,155 @@
     C.equivalencias.forEach(function(g){ c3.appendChild(h("h3", '<span class="dot" style="background:var(--' + g[1] + ')"></span>' + g[0])); c3.appendChild(lista(g[2])); });
     s.appendChild(c3);
     (C.bloques || []).forEach(function(b){ var c = card(b.titulo); if (b.texto) c.appendChild(h("p", b.texto)); if (b.lista) c.appendChild(lista(b.lista)); s.appendChild(c); });
+  })();
+
+  // ---------- Comida sin pesar e intercambios (catálogo común) ----------
+  if (K) (function(){
+    var NS = "http://www.w3.org/2000/svg";
+    // Iconos de trazo, 24×24: dibujan la unidad que se cuenta.
+    var ICO = {
+      rebanada: "M5 11a7 6 0 0 1 14 0v9H5z",
+      bolsa: "M6 7h12v13H6z M6 7l1.5-3h9L18 7 M10 11h4",
+      lata: "M5 7a7 2.5 0 0 0 14 0a7 2.5 0 0 0-14 0z M5 7v10a7 2.5 0 0 0 14 0V7",
+      vaso: "M6 4h12l-1.5 16h-9z M6.7 10h10.6",
+      brik: "M7 8l2-4h6l2 4v12H7z M7 8h10",
+      pieza: "M12 8c-4 0-7 2.5-7 6s3 7 7 7 7-3.5 7-7-3-6-7-6z M12 8c0-2 1-3.5 3-4.5",
+      cuchara: "M7 3c2.4 0 4 2 4 4.5S9.4 12 7 12 3 10 3 7.5 4.6 3 7 3z M10 10.5L20.5 21",
+      loncha: "M4 8l16-3v12L4 20z M9 11.5h.01 M14 9.5h.01 M13 14.5h.01",
+      huevo: "M12 3c3.6 0 6.5 5.5 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.5 8.4 3 12 3z",
+      filete: "M4 13c0-5 6-8.5 11-6.5s6 8 1 11-12 .5-12-4.5z M9 12.5c2-1 4-1 6 0",
+      pez: "M3 12c3-5 10-6 14-1l4-3v8l-4-3c-4 5-11 4-14-1z M8 11h.01",
+      tarrina: "M4 8h16l-2 12H6z M3 5h18v3H3z",
+      plato: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
+      punado: "M4 12h16c0 4.5-3.6 8-8 8s-8-3.5-8-8z M8 12a1.6 1.6 0 1 1 3.2 0 M12.8 12a1.6 1.6 0 1 1 3.2 0 M10.4 9.6a1.6 1.6 0 1 1 3.2 0",
+      botella: "M10 3h4v3l2 3v12H8V9l2-3z M8 13h8"
+    };
+    function ico(nombre){
+      var s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "ico");
+      var p = document.createElementNS(NS, "path"); p.setAttribute("d", ICO[nombre] || ICO.plato); s.appendChild(p); return s;
+    }
+    var FREC = {
+      diario: ["A diario", "La base de cada día."],
+      aveces: ["A veces", "Varias veces por semana, alternando con otras opciones."],
+      ocasional: ["Ocasional", "De vez en cuando y sin culpa: nada está prohibido."]
+    };
+    function uno(x){ return fmtKg(Math.round(x * 10) / 10); }
+    function etiqueta(f){ var t = el("span", FREC[f] ? FREC[f][0] : f, "frec " + f); return t; }
+    // ½, 1½… para que se lea como en una receta.
+    function cant(n){
+      var F = [[0, ""], [1/4, "¼"], [1/3, "⅓"], [1/2, "½"], [2/3, "⅔"], [3/4, "¾"], [1, ""]];
+      var e = Math.floor(n + 1e-9), x = n - e, best = F[0];
+      F.forEach(function(f){ if (Math.abs(f[0] - x) < Math.abs(best[0] - x)) best = f; });
+      if (Math.abs(best[0] - x) > 0.04) return fmtKg(Math.round(n * 10) / 10);
+      if (best[0] === 1) e += 1;
+      return (e ? String(e) : (best[1] ? "" : "0")) + best[1];
+    }
+    function racion(n, id){
+      var p = Object.prototype.hasOwnProperty.call(K.productos, id) ? K.productos[id] : null;
+      if (!p) return { texto: String(id) };
+      var g = n * p.ud[2], r = { p: p, g: g, ud: n > 1 ? p.ud[1] : p.ud[0] };
+      if (p.p){ r.kcal = p.p[0] * g / 100; r.prot = p.p[1] * g / 100; }
+      return r;
+    }
+    function cifras(r){
+      var t = Math.round(r.g) + " g" + (r.p.est && r.p.est !== "tal cual" ? " " + r.p.est : "");
+      if (r.kcal != null) t += " · " + Math.round(r.kcal) + " kcal · " + uno(r.prot) + " g de proteína";
+      return t;
+    }
+    function linea(n, id, conFrec){
+      var r = racion(n, id), d = el("div", null, "racion");
+      d.appendChild(el("span", cant(n), "cant"));
+      var ic = el("span", null, "pic"); ic.appendChild(ico(r.p ? r.p.i : "plato")); d.appendChild(ic);
+      var q = el("div", null, "que");
+      if (!r.p){ q.appendChild(el("b", r.texto)); d.appendChild(q); return { el: d }; }
+      var t = el("b", r.ud); q.appendChild(t);
+      if (conFrec) { q.appendChild(document.createTextNode(" ")); q.appendChild(etiqueta(r.p.f)); }
+      q.appendChild(el("span", r.p.n, "nom"));
+      q.appendChild(el("small", cifras(r)));
+      if (r.p.nota && conFrec) q.appendChild(el("small", r.p.nota, "nota"));
+      d.appendChild(q);
+      return { el: d, kcal: r.kcal, prot: r.prot };
+    }
+
+    // --- Sin pesar ---
+    var box = cajasComida.sinpesar, SP = P.comida.sinPesar;
+    if (SP && SP.length){
+      var tot = { kcal: 0, prot: 0, falta: false }, tomas = [];
+      SP.forEach(function(m){
+        var c = el("div", null, "card toma"), cab = el("div", null, "cab");
+        cab.appendChild(el("h2", m.comida)); if (m.hora) cab.appendChild(el("span", m.hora, "hora"));
+        c.appendChild(cab);
+        var k = 0, pr = 0, falta = false;
+        (m.items || []).forEach(function(it){
+          var l = linea(it[0], it[1], false); c.appendChild(l.el);
+          if (l.kcal == null) falta = true; else { k += l.kcal; pr += l.prot; }
+        });
+        if (m.nota) c.appendChild(h("p", m.nota, "tip"));
+        c.appendChild(el("p", (falta ? "Más de " : "Unas ") + Math.round(k) + " kcal y " + uno(pr) + " g de proteína", "suma"));
+        tot.kcal += k; tot.prot += pr; tot.falta = tot.falta || falta;
+        tomas.push(c);
+      });
+      var c0 = card("Tu día contando unidades");
+      c0.appendChild(h("p", "Cada línea dice <b>cuántas</b> unidades tomar. Los gramos y las calorías son orientativos: cuando tengas la báscula, pesa alguna vez lo que sueles servirte para afinar el ojo."));
+      c0.appendChild(el("p", "Todo el día: " + (tot.falta ? "más de " : "unas ") + Math.round(tot.kcal) + " kcal y " + uno(tot.prot) + " g de proteína.", "suma"));
+      box.appendChild(c0);
+      tomas.forEach(function(t){ box.appendChild(t); });
+    } else {
+      var cv = card("Tu día contando unidades");
+      cv.appendChild(h("p", "Tu plan en unidades (rebanadas, bolsitas, latas…) aparecerá aquí cuando lo preparemos. Mientras, abajo tienes cuánto es cada unidad de los alimentos de la lista."));
+      box.appendChild(cv);
+    }
+    var cu = card("Cuánto es cada unidad");
+    cu.appendChild(h("p", "Lo que pesa y aporta <b>una</b> unidad de cada alimento de la lista.", "sub"));
+    K.grupos.forEach(function(gr){
+      var ids = Object.keys(K.productos).filter(function(id){ return K.productos[id].g === gr[0]; });
+      if (!ids.length) return;
+      var det = el("details"), sm = el("summary", gr[1]); det.appendChild(sm);
+      ids.forEach(function(id){ det.appendChild(linea(1, id, true).el); });
+      cu.appendChild(det);
+    });
+    box.appendChild(cu);
+    var cm = card("Medidas caseras de referencia"), gm = el("div", null, "medidas");
+    K.medidas.forEach(function(m){
+      var d = el("div", null, "medida"); d.appendChild(ico(m[0]));
+      var t = el("div"); t.appendChild(el("b", m[1])); t.appendChild(el("span", m[2])); d.appendChild(t); gm.appendChild(d);
+    });
+    cm.appendChild(gm);
+    cm.appendChild(h("p", "Truco: pesa una sola vez tu cucharón, tu taza y tu vaso de siempre y apúntalo. A partir de ahí, la medida casera es tan buena como la báscula.", "tip"));
+    box.appendChild(cm);
+    box.appendChild(el("p", K.fuente + " Si tu envase dice otra cosa, manda una foto de la etiqueta.", "fuente"));
+
+    // --- Intercambios ---
+    var bc = cajasComida.cambios;
+    var cl = card("Cómo leer las frecuencias"), ley = el("div", null, "leyfrec");
+    Object.keys(FREC).forEach(function(f){ var d = el("div"); d.appendChild(etiqueta(f)); d.appendChild(el("span", FREC[f][1])); ley.appendChild(d); });
+    cl.appendChild(ley); bc.appendChild(cl);
+    var cc = card("Cambios que suman");
+    cc.appendChild(h("p", "Ideas para cuando quieras afinar. Lo de la izquierda no está mal: es para tomarlo con menos frecuencia.", "sub"));
+    function esProd(id){ return Object.prototype.hasOwnProperty.call(K.productos, id); }
+    function nombre(id){ return esProd(id) ? K.productos[id].n : String(id); }
+    K.cambios.forEach(function(x){
+      var d = el("div", null, "cambio"), de = el("p", null, "de");
+      de.appendChild(document.createTextNode("En vez de ")); de.appendChild(el("b", nombre(x.de)));
+      if (esProd(x.de)) { de.appendChild(document.createTextNode(" ")); de.appendChild(etiqueta(K.productos[x.de].f)); }
+      var a = el("p", null, "a"); a.appendChild(document.createTextNode("prueba "));
+      x.a.forEach(function(id, i){ if (i) a.appendChild(document.createTextNode(i === x.a.length - 1 ? " o " : ", ")); a.appendChild(el("b", nombre(id))); });
+      d.appendChild(de); d.appendChild(a); d.appendChild(el("p", x.porque, "porque")); cc.appendChild(d);
+    });
+    bc.appendChild(cc);
+    Object.keys(FREC).forEach(function(f){
+      var ids = Object.keys(K.productos).filter(function(id){ return K.productos[id].f === f; });
+      if (!ids.length) return;
+      var c = el("div", null, "card"), h2 = el("h2"); h2.appendChild(etiqueta(f)); c.appendChild(h2);
+      var ch = el("div", null, "chips");
+      ids.forEach(function(id){ var s = el("span", null, "chip"); s.appendChild(ico(K.productos[id].i)); s.appendChild(document.createTextNode(K.productos[id].n)); ch.appendChild(s); });
+      c.appendChild(ch); bc.appendChild(c);
+    });
+    if (K.sugeridos && K.sugeridos.length){
+      var cs = card("Para añadir a la cesta");
+      cs.appendChild(lista(K.sugeridos.map(function(x){ return "<b>" + x[0] + "</b>: " + x[1]; })));
+      bc.appendChild(cs);
+    }
   })();
 
   // ---------- almacenamiento ----------

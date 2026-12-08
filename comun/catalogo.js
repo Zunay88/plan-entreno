@@ -79,6 +79,10 @@ window.CATALOGO = {
     m86341: { n: "Copos de avena", g: "hc", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 10], p: [375, 14, 59, 7], est: "en seco", fu: "etiqueta", nota: "Cucharada aproximada: 4 cucharadas soperas son unos 40 g (147 kcal). Pésala la primera vez." },
     m9571:  { n: "Copos de trigo espelta integral 0% azúcares", g: "hc", f: "diario", i: "tarrina", ud: ["bol pequeño", "boles pequeños", 30], p: [364, 14.6, 66, 2.7], est: "en seco", fu: "etiqueta", nota: "Bol de 30 g aproximado: pésalo la primera vez." },
     m61302: { n: "Arroz para microondas (bolsitas)", g: "hc", f: "diario", i: "bolsa", ud: ["bolsita", "bolsitas", 167], p: [126, 2.7, 28, 0.3], est: "cocido", fu: "etiqueta", nota: "Una bolsita: 211 kcal." },
+    m69166: { n: "Patatas (malla)", g: "hc", f: "diario", i: "pieza", ud: ["patata mediana", "patatas medianas", 175], p: [80, 2, 17, 0.1], est: "pelada, en crudo", fu: "tablas", nota: "Una patata grande o dos pequeñas (150–200 g) es una ración (AESAN). En la freidora de aire, con una cucharadita de aceite basta." },
+    m69484: { n: "Patatas para microondas", g: "hc", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 400], p: [70, 1.7, 15.7, 0.1], est: "tal cual", fu: "etiqueta", nota: "Media bolsa (200 g) es una ración." },
+    m69239: { n: "Batata (boniato)", g: "hc", f: "diario", i: "pieza", ud: ["batata", "batatas", 300], p: [86, 1.6, 20, 0.1], est: "pelada, en crudo", fu: "tablas", nota: "Una pieza de unos 380 g deja unos 300 g pelada: media batata es una ración. Va muy bien en la freidora de aire." },
+    m69465: { n: "Batatas para microondas", g: "hc", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 400], p: [86, 1.6, 20, 0.1], est: "tal cual", fu: "tablas", nota: "Media bolsa (200 g) es una ración." },
     m80942: { n: "Tortillas de trigo integrales", g: "hc", f: "diario", i: "rebanada", ud: ["tortilla", "tortillas", 36], p: [270, 9.3, 41, 5.8], est: "tal cual", fu: "etiqueta", nota: "Kcal calculadas a partir de la etiqueta." },
     m35777: { n: "Macarrón integral", g: "hc", f: "diario", i: "plato", ud: ["plato normal", "platos normales", 70], p: [345, 13.5, 62, 2.4], est: "en seco", fu: "etiqueta", nota: "Un plato normal son 60–80 g en seco (AESAN). Pesa una vez el vaso con el que lo midas." },
     m6344:  { n: "Hélices con vegetales", g: "hc", f: "diario", i: "plato", ud: ["plato normal", "platos normales", 70], p: [346, 13, 68, 1.5], est: "en seco", fu: "etiqueta", nota: "Un plato normal son 60–80 g en seco (AESAN)." },
@@ -112,6 +116,9 @@ window.CATALOGO = {
     m14301: { n: "Fresa y plátano (congelados)", g: "fruta", f: "diario", i: "punado", ud: ["puñado", "puñados", 50], p: [54, 0.9, 11.1, 0.1], est: "tal cual", fu: "etiqueta", nota: "Puñado aproximado." },
 
     // Aceite, café y otros
+    m16043: { n: "Tomate triturado natural", g: "extra", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [23, 1.1, 3.8, 0], est: "tal cual", fu: "etiqueta", nota: "Bote de 800 g (también de 400 g). La base de salsa con menos calorías: el aceite se añade aparte." },
+    m17330: { n: "Tomate frito sin azúcares añadidos", g: "extra", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [65, 1.5, 6.5, 3.5], est: "tal cual", fu: "etiqueta" },
+    m35343: { n: "Salsa de tomate Zero", g: "extra", f: "aveces", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [83, 1.7, 17.8, 0.5], est: "tal cual", fu: "etiqueta", nota: "Pese al nombre, tiene más calorías que el tomate frito sin azúcares y que el triturado." },
     m34024: { n: "Nueces naturales peladas", g: "extra", f: "aveces", i: "punado", ud: ["puñado", "puñados", 25], p: [716, 17, 2.2, 69.6], est: "tal cual", fu: "etiqueta", nota: "Un puñado son 20–30 g (AESAN): unas 180 kcal de grasa de calidad. Varias veces por semana." },
     aove:   { n: "Aceite de oliva virgen extra", g: "extra", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 9], p: [899, 0, 0, 99.9], est: "tal cual", fu: "tablas", nota: "Una cucharada sopera son unos 10 ml (9 g). La grasa de referencia de la dieta mediterránea." },
     m19940: { n: "Café en cápsula ristretto", g: "extra", f: "diario", i: "vaso", ud: ["cápsula", "cápsulas", 5.5], p: null, est: "tal cual", fu: "tablas", nota: "Solo, apenas tiene calorías: lo que suma es la leche o el azúcar que le pongas." }
@@ -141,12 +148,10 @@ window.CATALOGO = {
     { de: "m18436", a: ["m18210", "m13628"], porque: "La sardina ahumada lleva mucha sal. Las sardinillas o la caballa en lata dan el mismo omega-3 con mucha menos." },
     { de: "m19985", a: ["m20908", "m3824"], porque: "Las botellitas son prácticas para llevar. En casa, un postre natural con fruta da proteína parecida y eliges tú el dulzor." },
     { de: "m40339", a: ["m14961"], porque: "El pan integral tiene más del triple de fibra y sacia más: 82 kcal la rebanada frente a 117 el panecillo." },
+    { de: "m35343", a: ["m16043", "m17330"], porque: "El tomate triturado tiene menos de un tercio de sus calorías (23 frente a 83 por 100 g), y el frito sin azúcares también tiene menos." },
     { de: "m6175", a: ["m26030", "m26029"], porque: "Si un día quieres un plato de hidratos con más proteína y fibra, medio tarro de legumbre." }
   ],
 
   // Para añadir a la lista: cosas que la mejorarían. Ninguna es obligatoria.
-  sugeridos: [
-    ["Tomate triturado natural", "Base de salsa con muy pocas calorías para la pasta o las legumbres: se le añade el aceite que toque."],
-    ["Patatas o batatas para microondas", "Otro hidrato que se cuenta por bolsas sin pesar, para no depender solo de pan, pasta y arroz."]
-  ]
+  sugeridos: []
 };

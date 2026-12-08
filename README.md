@@ -15,10 +15,24 @@ expediente privado.
 - `comun/catalogo.js`: alimentos de la lista de la compra común, con la unidad fácil de contar de cada uno (rebanada,
   bolsita, lata…), sus valores por 100 g transcritos de la etiqueta y su frecuencia (a diario, a veces, ocasional).
   Revisarlo cada 3 meses o cuando cambie un envase. **No cambiar el `id` de un producto** que use algún plan.
-- `<alias>/index.html`: cáscara que carga los anteriores; es igual en todas las carpetas. Sin la línea de
-  `catalogo.js`, la pestaña Comida se ve como antes (sin «Sin pesar» ni «Intercambios»).
+- `<alias>/index.html`: cáscara con un cargador que pide los anteriores (lista `ARCHIVOS`); es igual en todas las
+  carpetas. Sin `catalogo.js` en `ARCHIVOS`, la pestaña Comida se ve como antes (sin «Sin pesar» ni «Intercambios»).
+- `comun/version.json`: la versión publicada (`{"v": "AAAAMMDD-N"}`). Ver «Publicar un cambio».
 - `ejemplo/`: un plan con **datos inventados**, para probar la plantilla y como punto de partida de un alta nueva.
 - `index.html` de la raíz: redirige a `g/`, porque fue el primer enlace que se repartió.
+
+## Publicar un cambio (caché)
+GitHub Pages deja cada fichero 10 min en la caché del navegador (`Cache-Control: max-age=600`) y no deja cambiarlo.
+Para que se vea al momento, el cargador de `<alias>/index.html` pide `comun/version.json` sin caché y carga los
+ficheros con `?v=<versión>`.
+- **En cada subida que cambie `comun/` o un `datos.js`, subir también el número de `comun/version.json`**
+  (`20261208-1`, `20261208-2`… o la fecha del día). Si se olvida, no se rompe nada: el cambio tarda hasta 10 min,
+  como antes.
+- Al volver a la página (en el iPhone, la que está en la pantalla de inicio se reanuda sin recargarse), comprueba la
+  versión y, si hay una nueva, muestra un aviso con el botón «Actualizar». No recarga sola, para no perder series sin
+  guardar.
+- Sin conexión, o si `version.json` tarda más de 3 s, usa la última versión conocida.
+- Un cambio en el propio `<alias>/index.html` sí puede tardar hasta 10 min: tocarlo lo menos posible.
 
 ## Nombre de cada persona
 El nombre no se escribe en ningún fichero. Va en el enlace que se le manda, detrás de `#`:

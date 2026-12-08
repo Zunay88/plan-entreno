@@ -58,6 +58,27 @@
   document.body.textContent = "";
   [head, nav, main, foot].forEach(function(x){ document.body.appendChild(x); });
 
+  // ---------- aviso de versión nueva ----------
+  // En el iPhone, la página guardada en la pantalla de inicio no se recarga al volver a ella: se reanuda. Al volver
+  // a la página se comprueba comun/version.json (lo lee el cargador de index.html) y, si se ha publicado otra
+  // versión, se avisa. No se recarga sola para no perder lo que esté apuntando sin guardar.
+  if (typeof window.leerVersion === "function") {
+    var avisoV = el("div", null, "aviso-version"); avisoV.setAttribute("role", "status"); avisoV.hidden = true;
+    avisoV.appendChild(el("span", "Hay una versión nueva del plan. Guarda antes lo que estés apuntando."));
+    var bAct = el("button", "Actualizar"); bAct.type = "button";
+    bAct.addEventListener("click", function(){ location.reload(); });
+    avisoV.appendChild(bAct);
+    document.body.insertBefore(avisoV, nav);
+    var comprobando = false;
+    var comprobarVersion = function(){
+      if (comprobando || !avisoV.hidden) return; comprobando = true;
+      window.leerVersion().then(function(v){ if (v !== window.PLAN_VERSION) avisoV.hidden = false; }, function(){})
+        .then(function(){ comprobando = false; });
+    };
+    document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible") comprobarVersion(); });
+    window.addEventListener("pageshow", function(ev){ if (ev.persisted) comprobarVersion(); });
+  }
+
   // ---------- Resumen ----------
   (function(){
     var R = P.resumen, s = secciones.resumen;

@@ -9,6 +9,10 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 body > header{background:var(--accent);color:#fff;padding:22px 18px 16px;padding-top:max(22px, env(safe-area-inset-top))}
 body > header h1{margin:0;font-size:1.5rem}
 body > header p{margin:4px 0 0;opacity:.9;font-size:.95rem}
+.aviso-version{position:fixed;left:12px;right:12px;bottom:max(12px, env(safe-area-inset-bottom));z-index:20;max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);font-size:.92rem}
+.aviso-version[hidden]{display:none}
+.aviso-version span{flex:1}
+.aviso-version button{border:0;border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}
 nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:1 0 auto;border:0;background:none;font:inherit;padding:14px 10px;font-size:.92rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}

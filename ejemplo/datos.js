@@ -78,6 +78,10 @@ window.PLAN = {
     // Cada día: comidas (como «comidas»), sinPesar (como «sinPesar») y nota (opcional). Un día que falta, o un
     // apartado que falta, muestra el día tipo. La etiqueta de cada botón sale de resumen.semana. Ejemplo:
     // semana: { lun: { comidas: [["Comida", "14:00", "…"]], sinPesar: [{ comida: "Comida", items: [[1, "m61302"]] }], nota: "…" } },
+    // OPCIONAL: colores por macro en «Con báscula». En lugar del texto de una comida, una lista de [macro, texto]:
+    // "p" proteína, "c" hidratos y fruta, "g" grasa, "v" verdura ("" sin color). Ejemplo:
+    // ["Comida", "14:00", [["c", "90 g de arroz"], ["p", "150 g de pollo"], ["v", "verdura al gusto"], ["g", "10 g de aceite"]]]
+    // En «Sin pesar» el color y los intercambios del día salen solos del catálogo (campo m o grupo del producto).
     equivalencias: [
       ["Hidratos", "c", ["90 g de arroz = 90 g de pasta = 350 g de patata = 120 g de pan"]],
       ["Proteína", "p", ["150 g de pollo = 150 g de pavo = 180 g de merluza = 4 claras + 1 huevo"]],

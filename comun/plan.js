@@ -108,6 +108,21 @@
   var SEMDIAS = [["lun","Lun","Lunes"],["mar","Mar","Martes"],["mie","Mié","Miércoles"],["jue","Jue","Jueves"],["vie","Vie","Viernes"],["sab","Sáb","Sábado"],["dom","Dom","Domingo"]];
   var SEM = P.comida.semana || null, hoyIdx = (new Date().getDay() + 6) % 7, diaSel = SEM ? hoyIdx : null;
   var selDias = null, alCambiarDia = [];
+  // Colores por macro (suaves, los mismos tonos que la barra de «Tus números al día»). Leyenda bajo los botones.
+  var MACROS = {p: "Proteína", c: "Hidratos y fruta", g: "Grasa", v: "Verdura"};
+  function esMacro(k){ return Object.prototype.hasOwnProperty.call(MACROS, k); }
+  function leyendaMacros(){
+    var d = el("div", null, "leymac"); d.setAttribute("aria-label", "Qué significa cada color");
+    Object.keys(MACROS).forEach(function(k){ d.appendChild(el("span", MACROS[k], "m-" + k)); });
+    return d;
+  }
+  // Texto de una comida con báscula: un texto (sin colores) o una lista de [macro, texto], cada trozo con su color.
+  function trozos(x){
+    if (!Array.isArray(x)) return h("div", x);
+    var d = el("div", null, "segs");
+    x.forEach(function(t){ d.appendChild(h("span", t[1], "seg" + (esMacro(t[0]) ? " m-" + t[0] : ""))); });
+    return d;
+  }
   function etiquetaDia(i){
     var r = ((P.resumen && P.resumen.semana) || []).filter(function(x){ return x[0] === SEMDIAS[i][1]; })[0];
     return r && r[1] ? r[1] : "";
@@ -143,11 +158,15 @@
     botones.addEventListener("click", function(ev){
       var b = ev.target.closest("button"); if (!b) return;
       botones.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); cajasComida[x.dataset.caja].hidden = x !== b; });
-      if (selDias) selDias.hidden = b.dataset.caja === "cambios";
     });
+    s.insertBefore(leyendaMacros(), botones.nextSibling);
   })();
   (function(){
     var C = P.comida, s = cajasComida ? cajasComida.dia : secciones.comida;
+    // Sin catálogo no hay botones: la leyenda va arriba si algún día tiene trozos de color.
+    var conColor = [C.comidas].concat(SEM ? Object.keys(SEM).map(function(k){ return SEM[k].comidas || []; }) : [])
+      .some(function(l){ return (l || []).some(function(m){ return Array.isArray(m[2]); }); });
+    if (!cajasComida && conColor) s.appendChild(leyendaMacros());
     var c1 = card("Tus números al día"), bar = el("div", null, "bar"); bar.setAttribute("aria-hidden", "true");
     // macros: [nombre, gramos, kcal, % de la barra, color]. Sin g/kg a propósito: junto a los gramos revela el peso.
     C.macros.forEach(function(m){ var d = el("div"); d.style.width = m[3] + "%"; d.style.background = "var(--" + m[4] + ")"; bar.appendChild(d); });
@@ -166,7 +185,7 @@
       (propio ? md.comidas : C.comidas).forEach(function(m){
         var d = el("div", null, "meal"), cab = el("div", null, "cab");
         cab.appendChild(el("span", m[0])); cab.lastChild.style.cssText = "color:inherit;font-weight:700;white-space:normal"; cab.appendChild(el("span", m[1]));
-        d.appendChild(cab); d.appendChild(h("div", m[2])); c2.appendChild(d);
+        d.appendChild(cab); d.appendChild(trozos(m[2])); c2.appendChild(d);
       });
       if (md && md.nota) c2.appendChild(h("p", md.nota, "tip"));
       if (C.tipComida) c2.appendChild(h("p", C.tipComida, "tip"));
@@ -233,8 +252,11 @@
       if (r.kcal != null) t += " · " + Math.round(r.kcal) + " kcal · " + uno(r.prot) + " g de proteína";
       return t;
     }
+    // Color (macro) de un producto: el campo m del catálogo o, si no lo tiene, el de su grupo.
+    var MGRUPO = {prot: "p", lac: "p", hc: "c", leg: "c", fruta: "c", verd: "v"};
+    function macroDe(p){ return p.m || (Object.prototype.hasOwnProperty.call(MGRUPO, p.g) ? MGRUPO[p.g] : ""); }
     function linea(n, id, conFrec){
-      var r = racion(n, id), d = el("div", null, "racion");
+      var r = racion(n, id), mk = r.p ? macroDe(r.p) : "", d = el("div", null, "racion" + (esMacro(mk) ? " m-" + mk : ""));
       d.appendChild(el("span", cant(n), "cant"));
       var ic = el("span", null, "pic"); ic.appendChild(ico(r.p ? r.p.i : "plato")); d.appendChild(ic);
       var q = el("div", null, "que");
@@ -247,6 +269,57 @@
       d.appendChild(q);
       return { el: d, kcal: r.kcal, prot: r.prot };
     }
+
+    // --- Intercambios calculados ---
+    // Para una ración del menú, productos de la misma familia y color en la cantidad que da lo mismo de su macro
+    // principal (proteína, hidratos o grasa), redondeada a ¼, ⅓, ½… Avisa si cambia mucho la grasa o la proteína.
+    var EQ = {p: [1, 8, "de proteína"], c: [2, 8, "de hidratos"], g: [3, 30, "de grasa"]};   // [índice en p, mínimo por 100 g, texto]
+    var FAM = {prot: ["prot"], lac: ["lac"], hc: ["hc", "leg"], leg: ["leg", "hc"], fruta: ["fruta"], extra: ["extra"]};
+    function redondea(x){
+      var best = 0;
+      for (var e = 0; e <= 6; e++) [0, 1/4, 1/3, 1/2, 2/3, 3/4].forEach(function(f){ if (Math.abs(e + f - x) < Math.abs(best - x)) best = e + f; });
+      return best;
+    }
+    function prod(id){ return Object.prototype.hasOwnProperty.call(K.productos, id) ? K.productos[id] : null; }
+    var enMenu = Object.create(null);           // productos que salen en algún día de su menú
+    [P.comida.sinPesar].concat(SEM ? Object.keys(SEM).map(function(k){ return SEM[k].sinPesar; }) : []).forEach(function(l){
+      (l || []).forEach(function(m){ (m.items || []).forEach(function(it){ enMenu[it[1]] = true; }); });
+    });
+    function equivalentes(n, id){
+      var p0 = prod(id); if (!p0 || !p0.p || p0.nc) return null;
+      var mk = macroDe(p0), e = Object.prototype.hasOwnProperty.call(EQ, mk) ? EQ[mk] : null;
+      if (!e || p0.p[e[0]] < e[1]) return null;
+      var g0 = n * p0.ud[2], obj = g0 * p0.p[e[0]] / 100, k0 = g0 * p0.p[0] / 100, fam = FAM[p0.g] || [p0.g], vistos = {}, out = [];
+      Object.keys(K.productos).forEach(function(id2){
+        var q = K.productos[id2];
+        if (id2 === id || !q.p || q.nc || fam.indexOf(q.g) < 0 || macroDe(q) !== mk || q.p[e[0]] < e[1]) return;
+        // En proteína, nada con menos de la mitad de proteína por 100 g: saldrían raciones enormes (500 g de relleno).
+        if (mk === "p" && q.p[1] < p0.p[1] / 2) return;
+        var firma = q.p.join(",") + "/" + q.ud[2];          // mismo producto en otro envase o sabor: solo uno
+        if (firma === p0.p.join(",") + "/" + p0.ud[2] || vistos[firma]) return;
+        var x = obj / (q.ud[2] * q.p[e[0]] / 100), r = redondea(x);
+        if (r < 0.25 || r > 6 || Math.abs(r - x) / x > 0.2) return;
+        vistos[firma] = true;
+        var g = r * q.ud[2];
+        out.push({ id: id2, q: q, n: r, g: g, kcal: g * q.p[0] / 100, dP: (g * q.p[1] - g0 * p0.p[1]) / 100, dG: (g * q.p[3] - g0 * p0.p[3]) / 100 });
+      });
+      // Primero lo que ya sale en su menú (lo que compra), luego lo que no es ocasional y, a igualdad, lo más parecido en kcal.
+      out.sort(function(a, b){
+        var ma = enMenu[a.id] ? 0 : 1, mb = enMenu[b.id] ? 0 : 1, oa = a.q.f === "ocasional" ? 1 : 0, ob = b.q.f === "ocasional" ? 1 : 0;
+        return ma - mb || oa - ob || Math.abs(a.kcal - k0) - Math.abs(b.kcal - k0);
+      });
+      return { mk: mk, obj: obj, texto: e[2], lista: out.slice(0, 5) };
+    }
+    function avisos(x, mk){
+      var t = [];
+      if (mk !== "g" && Math.abs(x.dG) >= 4.5) {
+        var c = Math.round(Math.abs(x.dG) / 9 * 2) / 2, cu = cant(c) + (c > 1 ? " cucharadas" : " cucharada");
+        t.push(x.dG > 0 ? "lleva más grasa: quita " + cu + " de aceite" : "lleva menos grasa: puedes añadir " + cu + " de aceite");
+      }
+      if (mk !== "p" && Math.abs(x.dP) >= 8) t.push(Math.round(Math.abs(x.dP)) + " g " + (x.dP < 0 ? "menos" : "más") + " de proteína");
+      return t;
+    }
+    function nUd(n, p){ return cant(n) + " " + (n > 1 ? p.ud[1] : p.ud[0]); }
 
     // --- Sin pesar ---
     var box = cajasComida.sinpesar, cajaSP = el("div"); box.appendChild(cajaSP);
@@ -303,7 +376,47 @@
     box.appendChild(el("p", K.fuente + " Si tu envase dice otra cosa, manda una foto de la etiqueta.", "fuente"));
 
     // --- Intercambios ---
-    var bc = cajasComida.cambios;
+    var bc = cajasComida.cambios, cajaIC = el("div"); bc.appendChild(cajaIC);
+    function pintarIntercambios(){
+      cajaIC.textContent = "";
+      var md = menuDia(), propio = !!(md && md.sinPesar && md.sinPesar.length), SP = propio ? md.sinPesar : P.comida.sinPesar;
+      if (!SP || !SP.length) return;
+      var grupos = {p: [], c: [], g: []}, hayVerdura = false;
+      SP.forEach(function(m){
+        (m.items || []).forEach(function(it){
+          var p = prod(it[1]); if (p && macroDe(p) === "v") hayVerdura = true;
+          var eq = equivalentes(it[0], it[1]);
+          if (eq && eq.lista.length) grupos[eq.mk].push({ toma: m.comida, n: it[0], p: p, eq: eq });
+        });
+      });
+      var c = card(SEM ? "Intercambios del " + tituloDia(propio).charAt(0).toLowerCase() + tituloDia(propio).slice(1) : "Intercambios de tu día");
+      c.appendChild(h("p", "¿Te falta algo del menú? Cámbialo por otra opción <b>del mismo color</b> en la cantidad indicada: aporta lo mismo de proteína, de hidratos o de grasa.", "sub"));
+      ["p", "c", "g"].forEach(function(k){
+        if (!grupos[k].length) return;
+        c.appendChild(el("h3", MACROS[k], "titmac m-" + k));
+        grupos[k].forEach(function(x){
+          var d = el("div", null, "inter m-" + k), de = el("p", null, "de");
+          de.appendChild(document.createTextNode("En vez de ")); de.appendChild(el("b", nUd(x.n, x.p)));
+          de.appendChild(document.createTextNode(" · " + x.p.n + " "));
+          de.appendChild(el("small", "(" + x.toma + ": " + uno(x.eq.obj) + " g " + x.eq.texto + ")"));
+          d.appendChild(de);
+          var ul = el("ul");
+          x.eq.lista.forEach(function(o){
+            var li = el("li"); li.appendChild(el("b", nUd(o.n, o.q))); li.appendChild(document.createTextNode(" · " + o.q.n));
+            var det = [Math.round(o.g) + " g", Math.round(o.kcal) + " kcal"].concat(avisos(o, k));
+            li.appendChild(el("small", det.join(" · ")));
+            ul.appendChild(li);
+          });
+          d.appendChild(ul); c.appendChild(d);
+        });
+      });
+      if (hayVerdura) {
+        c.appendChild(el("h3", MACROS.v, "titmac m-v"));
+        c.appendChild(h("p", "Cualquier verdura por otra, en la misma cantidad (un plato por otro plato, una bolsa por otra bolsa): aporta tan poco que no descuadra nada.", "inter m-v"));
+      }
+      cajaIC.appendChild(c);
+    }
+    pintarIntercambios(); alCambiarDia.push(pintarIntercambios);
     var cl = card("Cómo leer las frecuencias"), ley = el("div", null, "leyfrec");
     Object.keys(FREC).forEach(function(f){ var d = el("div"); d.appendChild(etiqueta(f)); d.appendChild(el("span", FREC[f][1])); ley.appendChild(d); });
     cl.appendChild(ley); bc.appendChild(cl);

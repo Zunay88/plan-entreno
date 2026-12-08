@@ -6,8 +6,11 @@
 
    productos[id] = { n: nombre, g: grupo, f: frecuencia, i: icono, ud: [singular, plural, gramos por unidad],
                      p: [kcal, proteína, hidratos, grasa] por 100 g (null si no se ha leído), est: estado del peso,
-                     fu: "etiqueta" | "tablas", nota: opcional }
+                     fu: "etiqueta" | "tablas", nota: opcional, m: opcional, nc: opcional }
    - id: «m» + número del producto en la tienda (no cambiarlo: las páginas de cada persona lo usan). Sin número, un nombre.
+   - m: color e intercambios en la página: "p" proteína, "c" hidratos, "g" grasa, "v" verdura. Sale del grupo (prot y
+     lac → p; hc, leg y fruta → c; verd → v); solo hace falta en «extra». Sin m en «extra», sin color ni intercambio.
+   - nc: true si no debe proponerse como intercambio (p. ej. la proteína en polvo en lugar de una comida).
    - f: "diario" | "aveces" | "ocasional", según las recomendaciones de la AESAN (2022). Nunca «prohibido».
    - Los gramos de ud son la unidad fácil de contar (rebanada, bolsita, lata, bolsa entera…). El plan de cada persona
      la pide en fracciones si hace falta (0.5 = ½ bolsa). Si la unidad es aproximada, lo dice la nota. */
@@ -44,7 +47,7 @@ window.CATALOGO = {
     m18214: { n: "Sardinillas en aceite de oliva, sal reducida (lata)", g: "prot", f: "aveces", i: "lata", ud: ["lata", "latas", 65], p: [212, 21.5, 0, 14], est: "escurrido", fu: "etiqueta", nota: "Parecidas a las normales, con algo más de proteína y menos sal (0,57 g por lata escurrida)." },
     m18225: { n: "Sardinas en aceite de oliva (lata)", g: "prot", f: "aveces", i: "lata", ud: ["lata", "latas", 117], p: [289, 20, 0.7, 23], est: "con su aceite", fu: "etiqueta", nota: "Valores con el aceite de la lata: escurridas (84 g) tienen bastante menos grasa." },
     m18436: { n: "Filetes de sardina ahumada", g: "prot", f: "ocasional", i: "pez", ud: ["bandeja", "bandejas", 65], p: [267, 23, 0.9, 19], est: "escurrido", fu: "etiqueta", nota: "Ahumado con 3,8 g de sal por 100 g escurridos." },
-    hsn_evowhey: { n: "Proteína whey (HSN Evowhey)", g: "prot", f: "aveces", i: "cuchara", ud: ["cacito (dosificador de 70 ml)", "cacitos", 30], p: [359, 76, 7, 3.2], est: "en polvo", fu: "etiqueta", nota: "Comprada en HSN, no en Mercadona. Un cacito: 108 kcal y unos 22 g de proteína (la marca la calcula sobre materia seca y varía algo según el sabor). Es una comodidad, no una obligación: cuenta como comida." },
+    hsn_evowhey: { n: "Proteína whey (HSN Evowhey)", g: "prot", nc: true, f: "aveces", i: "cuchara", ud: ["cacito (dosificador de 70 ml)", "cacitos", 30], p: [359, 76, 7, 3.2], est: "en polvo", fu: "etiqueta", nota: "Comprada en HSN, no en Mercadona. Un cacito: 108 kcal y unos 22 g de proteína (la marca la calcula sobre materia seca y varía algo según el sabor). Es una comodidad, no una obligación: cuenta como comida." },
     m5710:  { n: "Pechuga de pavo 92% en lonchas", g: "prot", f: "ocasional", i: "loncha", ud: ["loncha", "lonchas", 20], p: [89, 19.5, 1, 1.3], est: "tal cual", fu: "etiqueta", nota: "Carne procesada con 1,9 g de sal por 100 g. Peso de la loncha aproximado." },
 
     // Legumbres
@@ -117,11 +120,11 @@ window.CATALOGO = {
     m14301: { n: "Fresa y plátano (congelados)", g: "fruta", f: "diario", i: "punado", ud: ["puñado", "puñados", 50], p: [54, 0.9, 11.1, 0.1], est: "tal cual", fu: "etiqueta", nota: "Puñado aproximado." },
 
     // Aceite, café y otros
-    m16043: { n: "Tomate triturado natural", g: "extra", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [23, 1.1, 3.8, 0], est: "tal cual", fu: "etiqueta", nota: "Bote de 800 g (también de 400 g). La base de salsa con menos calorías: el aceite se añade aparte." },
-    m17330: { n: "Tomate frito sin azúcares añadidos", g: "extra", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [65, 1.5, 6.5, 3.5], est: "tal cual", fu: "etiqueta" },
-    m35343: { n: "Salsa de tomate Zero", g: "extra", f: "aveces", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [83, 1.7, 17.8, 0.5], est: "tal cual", fu: "etiqueta", nota: "Pese al nombre, tiene más calorías que el tomate frito sin azúcares y que el triturado." },
-    m34024: { n: "Nueces naturales peladas", g: "extra", f: "aveces", i: "punado", ud: ["puñado", "puñados", 25], p: [716, 17, 2.2, 69.6], est: "tal cual", fu: "etiqueta", nota: "Un puñado son 20–30 g (AESAN): unas 180 kcal de grasa de calidad. Varias veces por semana." },
-    aove:   { n: "Aceite de oliva virgen extra", g: "extra", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 9], p: [899, 0, 0, 99.9], est: "tal cual", fu: "tablas", nota: "Una cucharada sopera son unos 10 ml (9 g). La grasa de referencia de la dieta mediterránea." },
+    m16043: { n: "Tomate triturado natural", g: "extra", m: "v", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [23, 1.1, 3.8, 0], est: "tal cual", fu: "etiqueta", nota: "Bote de 800 g (también de 400 g). La base de salsa con menos calorías: el aceite se añade aparte." },
+    m17330: { n: "Tomate frito sin azúcares añadidos", g: "extra", m: "v", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [65, 1.5, 6.5, 3.5], est: "tal cual", fu: "etiqueta" },
+    m35343: { n: "Salsa de tomate Zero", g: "extra", m: "v", f: "aveces", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 15], p: [83, 1.7, 17.8, 0.5], est: "tal cual", fu: "etiqueta", nota: "Pese al nombre, tiene más calorías que el tomate frito sin azúcares y que el triturado." },
+    m34024: { n: "Nueces naturales peladas", g: "extra", m: "g", f: "aveces", i: "punado", ud: ["puñado", "puñados", 25], p: [716, 17, 2.2, 69.6], est: "tal cual", fu: "etiqueta", nota: "Un puñado son 20–30 g (AESAN): unas 180 kcal de grasa de calidad. Varias veces por semana." },
+    aove:   { n: "Aceite de oliva virgen extra", g: "extra", m: "g", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 9], p: [899, 0, 0, 99.9], est: "tal cual", fu: "tablas", nota: "Una cucharada sopera son unos 10 ml (9 g). La grasa de referencia de la dieta mediterránea." },
     m19940: { n: "Café en cápsula ristretto", g: "extra", f: "diario", i: "vaso", ud: ["cápsula", "cápsulas", 5.5], p: null, est: "tal cual", fu: "tablas", nota: "Solo, apenas tiene calorías: lo que suma es la leche o el azúcar que le pongas." }
   },
 

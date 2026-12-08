@@ -1,7 +1,7 @@
 /* Datos del plan de esta persona. Solo el plan: nunca peso, medidas ni datos de salud.
    Los textos admiten <b> y <small>. Los registros que apunta la persona se guardan en su navegador. */
 // El batido postentreno es el mismo cada día del menú semanal (comida.semana).
-var batidoBascula = ["Al terminar de entrenar · Batido", "~370 kcal", "1 cacito de whey (30 g) · 1 plátano (120 g) · 200 ml de kéfir o de leche semidesnatada · la creatina"];
+var batidoBascula = ["Al terminar de entrenar · Batido", "~370 kcal", [["p", "1 cacito de whey (30 g)"], ["c", "1 plátano (120 g)"], ["p", "200 ml de kéfir o de leche semidesnatada"], ["", "la creatina"]]];
 var batidoUnidades = { comida: "Batido", hora: "Al terminar de entrenar", items: [[1, "hsn_evowhey"], [1, "m3824"], [1, "m20029"]],
   nota: "Con la creatina. Si prefieres leche, 200 ml de semidesnatada en lugar del kéfir: casi lo mismo." };
 window.PLAN = {
@@ -79,9 +79,9 @@ window.PLAN = {
     notaMacros: "Lo que más importa es llegar a la <b>proteína</b> y no pasarte de las calorías. No hace falta clavar los números cada día: mira la media de la semana.",
     pesos: "Todos los pesos son <b>en crudo</b>, salvo que se diga otra cosa.",
     comidas: [
-      ["15:15 · Comida", "~760 kcal", "70 g de arroz · 180 g de pechuga de pollo · 250 g de verdura · 20 g de aceite de oliva (2 cucharadas) · 1 manzana (150 g)"],
-      ["Al terminar de entrenar · Batido", "~320 kcal", "1 cazo de whey (30 g) · 200 ml de leche semidesnatada · 1 plátano (120 g)<br><small>Sin batido: 250 g de skyr o yogur proteico + 1 plátano + 10 g de nueces.</small>"],
-      ["21:30 · Cena", "~750 kcal", "125 g de salmón · 300 g de patata · 200 g de verdura · 10 g de aceite de oliva · de postre, 250 g de queso fresco batido 0 %"]],
+      ["15:15 · Comida", "~760 kcal", [["c", "70 g de arroz"], ["p", "180 g de pechuga de pollo"], ["v", "250 g de verdura"], ["g", "20 g de aceite de oliva (2 cucharadas)"], ["c", "1 manzana (150 g)"]]],
+      ["Al terminar de entrenar · Batido", "~320 kcal", [["p", "1 cazo de whey (30 g)"], ["p", "200 ml de leche semidesnatada"], ["c", "1 plátano (120 g)"], ["", "<small>Sin batido: 250 g de skyr o yogur proteico + 1 plátano + 10 g de nueces.</small>"]]],
+      ["21:30 · Cena", "~750 kcal", [["p", "125 g de salmón"], ["c", "300 g de patata"], ["v", "200 g de verdura"], ["g", "10 g de aceite de oliva"], ["p", "de postre, 250 g de queso fresco batido 0 %"]]]],
     tipComida: "Tu whey de HSN (Evowhey) da unos 22 g de proteína por cacito de 30 g: con la leche y el plátano, el batido aporta unos 30 g. La creatina puedes echarla en el mismo batido; da igual la hora, lo que importa es tomarla todos los días. Con <b>medio dosificador</b> (unos 3,4 g) basta: el entero (unos 6,8 g) no da más resultado, aunque tampoco hace daño, y el bote te dura la mitad.",
     // Día tipo en unidades (Comida › Sin pesar): [unidades, id de comun/catalogo.js]. Total ~1.830 kcal y ~136 g de proteína.
     sinPesar: [
@@ -98,9 +98,9 @@ window.PLAN = {
     semana: {
       lun: {
         comidas: [
-          ["15:15 · Comida", "~710 kcal", "90 g de macarrones integrales (en seco) · 2 latas de atún al natural · 4 cucharadas de tomate triturado · 2 cucharadas de aceite de oliva (18 g) · 50 g de brotes tiernos · 2 mandarinas"],
+          ["15:15 · Comida", "~710 kcal", [["c", "90 g de macarrones integrales (en seco)"], ["p", "2 latas de atún al natural"], ["v", "4 cucharadas de tomate triturado"], ["g", "2 cucharadas de aceite de oliva (18 g)"], ["v", "50 g de brotes tiernos"], ["c", "2 mandarinas"]]],
           batidoBascula,
-          ["21:30 · Cena", "~690 kcal", "1 lata de caballa en aceite, escurrida (85 g) · 300 g de batata pelada · 200 g de judía verde · 1 cucharada de aceite (9 g) · 250 g de queso fresco batido 0 %"]],
+          ["21:30 · Cena", "~690 kcal", [["p", "1 lata de caballa en aceite, escurrida (85 g)"], ["c", "300 g de batata pelada"], ["v", "200 g de judía verde"], ["g", "1 cucharada de aceite (9 g)"], ["p", "250 g de queso fresco batido 0 %"]]]],
         nota: "Pescado azul. La batata, en dados en la freidora de aire (unos 20 min a 200 °C).",
         sinPesar: [
           { comida: "Comida", hora: "15:15", items: [[1.25, "m35777"], [2, "m18018"], [4, "m16043"], [2, "aove"], [0.5, "m69757"], [2, "m3238"]],
@@ -111,9 +111,9 @@ window.PLAN = {
       },
       mar: {
         comidas: [
-          ["15:15 · Comida", "~710 kcal", "200 g de lenteja cocida de bote, lavada (½ tarro) · 100 g de pechuga de pollo · 200 g de pimiento y cebolla · 1½ cucharadas de aceite (14 g) · 68 g de pan de espelta (2 rebanadas) · 1 naranja"],
+          ["15:15 · Comida", "~710 kcal", [["c", "200 g de lenteja cocida de bote, lavada (½ tarro)"], ["p", "100 g de pechuga de pollo"], ["v", "200 g de pimiento y cebolla"], ["g", "1½ cucharadas de aceite (14 g)"], ["c", "68 g de pan de espelta (2 rebanadas)"], ["c", "1 naranja"]]],
           batidoBascula,
-          ["21:30 · Cena", "~720 kcal", "Tortilla de 2 huevos y 4 claras (130 ml) con 200 g de espinacas · 350 g de patata · 1 tomate · 1 cucharada de aceite (9 g) · 1 postre lácteo natural +Proteínas"]],
+          ["21:30 · Cena", "~720 kcal", [["p", "Tortilla de 2 huevos y 4 claras (130 ml)"], ["v", "200 g de espinacas"], ["c", "350 g de patata"], ["v", "1 tomate"], ["g", "1 cucharada de aceite (9 g)"], ["p", "1 postre lácteo natural +Proteínas"]]]],
         nota: "Las lentejas, en la cazuela con el pollo en dados y el pimiento: 15 min. Las patatas, en la freidora de aire.",
         sinPesar: [
           { comida: "Comida", hora: "15:15", items: [[0.5, "m26030"], [1, "m2787"], [0.5, "m69423"], [1.5, "aove"], [2, "m14961"], [1, "m3485"]],
@@ -124,9 +124,9 @@ window.PLAN = {
       },
       mie: {
         comidas: [
-          ["15:15 · Comida", "~730 kcal", "200 g de pechuga de pavo · 1 bolsita de arroz de microondas (167 g cocido; o 60 g en crudo) · 200 g de brócoli · 2 cucharadas de aceite (18 g) · 1 manzana"],
+          ["15:15 · Comida", "~730 kcal", [["p", "200 g de pechuga de pavo"], ["c", "1 bolsita de arroz de microondas (167 g cocido; o 60 g en crudo)"], ["v", "200 g de brócoli"], ["g", "2 cucharadas de aceite (18 g)"], ["c", "1 manzana"]]],
           batidoBascula,
-          ["21:30 · Cena", "~675 kcal", "2 latas de sardinillas, escurridas (130 g) · 68 g de pan de espelta tostado (2 rebanadas) · 1 tomate · 50 g de canónigos y rúcula · 125 g de queso de Burgos 0 % · 1 pera"]],
+          ["21:30 · Cena", "~675 kcal", [["p", "2 latas de sardinillas, escurridas (130 g)"], ["c", "68 g de pan de espelta tostado (2 rebanadas)"], ["v", "1 tomate"], ["v", "50 g de canónigos y rúcula"], ["p", "125 g de queso de Burgos 0 %"], ["c", "1 pera"]]]],
         nota: "Pescado azul: las sardinillas, sobre el pan tostado con tomate. Las sardinillas ya traen su aceite: no hace falta añadir.",
         sinPesar: [
           { comida: "Comida", hora: "15:15", items: [[2, "m2794"], [1, "m61302"], [1, "m61261"], [2, "aove"], [1, "m3028"]],
@@ -137,9 +137,9 @@ window.PLAN = {
       },
       jue: {
         comidas: [
-          ["15:15 · Comida", "~700 kcal", "2 tortillas de trigo integrales · 150 g de relleno de fajitas · 100 g de pechuga de pollo · 100 g de pimiento y cebolla · 1 cucharada de aceite (9 g) · 125 g de yogur griego ligero · 2 mandarinas"],
+          ["15:15 · Comida", "~700 kcal", [["c", "2 tortillas de trigo integrales"], ["p", "150 g de relleno de fajitas"], ["p", "100 g de pechuga de pollo"], ["v", "100 g de pimiento y cebolla"], ["g", "1 cucharada de aceite (9 g)"], ["p", "125 g de yogur griego ligero"], ["c", "2 mandarinas"]]],
           batidoBascula,
-          ["21:30 · Cena", "~765 kcal", "180 g de merluza · 350 g de patata · 200 g de judía verde · 2 cucharadas de aceite (18 g) · 250 g de queso fresco batido 0 %"]],
+          ["21:30 · Cena", "~765 kcal", [["p", "180 g de merluza"], ["c", "350 g de patata"], ["v", "200 g de judía verde"], ["g", "2 cucharadas de aceite (18 g)"], ["p", "250 g de queso fresco batido 0 %"]]]],
         nota: "Fajitas: todo a la sartén y a la tortilla. La merluza, a la sartén o en la freidora de aire (10-12 min).",
         sinPesar: [
           { comida: "Comida", hora: "15:15", items: [[2, "m80942"], [0.5, "m86820"], [1, "m2787"], [0.25, "m69423"], [1, "aove"], [1, "m21358"], [2, "m3238"]],
@@ -150,9 +150,9 @@ window.PLAN = {
       },
       vie: {
         comidas: [
-          ["15:15 · Comida", "~750 kcal", "200 g de garbanzo cocido de bote, lavado (½ tarro) · 2 huevos y 3 claras (100 ml) · 200 g de espinacas · 1 cucharada de aceite (9 g) · 68 g de pan de espelta (2 rebanadas) · ½ mango"],
+          ["15:15 · Comida", "~750 kcal", [["c", "200 g de garbanzo cocido de bote, lavado (½ tarro)"], ["p", "2 huevos y 3 claras (100 ml)"], ["v", "200 g de espinacas"], ["g", "1 cucharada de aceite (9 g)"], ["c", "68 g de pan de espelta (2 rebanadas)"], ["c", "½ mango"]]],
           batidoBascula,
-          ["21:30 · Cena", "~600 kcal", "125 g de salmón fresco (o 1 lata de caballa y 1 cucharada más de aceite) · 175 g de patata (la mitad de lo normal: noche de copas) · 200 g de brócoli · ½ cucharada de aceite (5 g) · 250 g de queso fresco batido 0 %"]],
+          ["21:30 · Cena", "~600 kcal", [["p", "125 g de salmón fresco (o 1 lata de caballa y 1 cucharada más de aceite)"], ["c", "175 g de patata (la mitad de lo normal: noche de copas)"], ["v", "200 g de brócoli"], ["g", "½ cucharada de aceite (5 g)"], ["p", "250 g de queso fresco batido 0 %"]]]],
         nota: "Pescado azul. La cena lleva menos patata para dejar sitio a unas 2 consumiciones.",
         sinPesar: [
           { comida: "Comida", hora: "15:15", items: [[0.5, "m26029"], [2, "m30167"], [3, "m31312"], [1, "m35781"], [1, "aove"], [2, "m14961"], [0.5, "m3050"]],

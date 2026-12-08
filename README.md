@@ -53,6 +53,11 @@ al plan con el mismo `id`.
 - **Comida › menú por días (opcional):** con `comida.semana` en `datos.js` (explicado en `ejemplo/datos.js`) sale
   una fila de días que se abre en el de hoy y cambia «Con báscula» y «Sin pesar». Los días sin menú propio muestran
   el día tipo. Comprobar que cada día cuadra con `comida.total`.
+- **Comida › colores e intercambios calculados:** proteína, hidratos, grasa y verdura con su color y leyenda. En «Con
+  báscula», si la comida es una lista de `[macro, texto]` (ver `ejemplo/datos.js`); en «Sin pesar», del catálogo. En
+  «Intercambios», cada ración del día con alternativas de la misma familia que dan lo mismo de su macro principal,
+  primero lo que ya sale en su menú, con aviso si cambia mucho la grasa o la proteína. El campo `nc` del catálogo
+  saca un producto de las alternativas (la proteína en polvo).
 - **Comida › Intercambios:** frecuencias, «cambios que suman» y productos que conviene añadir. Nunca «prohibido».
 - Cambiar el formato de la copia o de las claves obliga a migrar los datos guardados: no hacerlo sin una migración.
 

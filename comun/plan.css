@@ -96,6 +96,25 @@ button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{o
 :root{--diario:#0f766e;--diario-soft:#e6f3f1;--aveces:#8a5a00;--aveces-soft:#fbf1dc;--ocasional:#5b4e7a;--ocasional-soft:#efecf5}
 .tabs2.sub{margin:0 0 12px}
 .tabs2.sub button{flex:1 1 0;font-weight:600;padding:8px 10px}
+/* Comida: colores por macro (tonos suaves de --p, --c y --g; verde para la verdura) y su leyenda */
+.m-p{--mc:#2563eb;--ms:#eef3fe}
+.m-c{--mc:#d97706;--ms:#fdf3e4}
+.m-g{--mc:#9333ea;--ms:#f6eefd}
+.m-v{--mc:#2f855a;--ms:#eaf6ee}
+.leymac{display:flex;flex-wrap:wrap;gap:6px 12px;margin:-4px 0 12px;font-size:.85rem;color:var(--muted)}
+.leymac span{display:inline-flex;align-items:center;gap:6px}
+.leymac span::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--ms);border:2px solid var(--mc)}
+.segs{display:flex;flex-wrap:wrap;gap:6px}
+.seg{border-radius:8px;padding:3px 9px;background:var(--ms,var(--bg));border-left:3px solid var(--mc,var(--line));font-size:.95rem}
+.racion[class*="m-"]{background:var(--ms);border-left:4px solid var(--mc);border-top-color:transparent;border-radius:10px;margin:6px 0;padding:10px 8px 10px 0}
+.titmac{display:flex;align-items:center;gap:8px;margin:16px 0 6px}
+.titmac::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--ms);border:2px solid var(--mc)}
+.inter{background:var(--ms);border-left:4px solid var(--mc);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.inter p{margin:0}
+.inter .de small{color:var(--muted)}
+.inter ul{margin:6px 0 0;padding-left:18px}
+.inter li{margin:3px 0}
+.inter li small{display:block;color:var(--muted);font-size:.84rem}
 /* Comida: fila de días (menú semanal). Siete columnas: cabe en el ancho de un móvil. */
 .semcomida{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 10px}
 .semcomida button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 2px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}

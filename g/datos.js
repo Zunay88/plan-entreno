@@ -78,7 +78,16 @@ window.PLAN = {
       ["15:15 · Comida", "~760 kcal", "70 g de arroz · 180 g de pechuga de pollo · 250 g de verdura · 20 g de aceite de oliva (2 cucharadas) · 1 manzana (150 g)"],
       ["Al terminar de entrenar · Batido", "~320 kcal", "1 cazo de whey (30 g) · 200 ml de leche semidesnatada · 1 plátano (120 g)<br><small>Sin batido: 250 g de skyr o yogur proteico + 1 plátano + 10 g de nueces.</small>"],
       ["21:30 · Cena", "~750 kcal", "125 g de salmón · 300 g de patata · 200 g de verdura · 10 g de aceite de oliva · de postre, 250 g de queso fresco batido 0 %"]],
-    tipComida: "Tu whey de HSN da 22 g de proteína por cazo de 30 g: con la leche y el plátano, el batido aporta unos 30 g. La creatina (5 g) puedes echarla en el mismo batido; da igual la hora.",
+    tipComida: "Tu whey de HSN (Evowhey) da unos 22 g de proteína por cacito de 30 g: con la leche y el plátano, el batido aporta unos 30 g. La creatina puedes echarla en el mismo batido; da igual la hora, lo que importa es tomarla todos los días. Con <b>medio dosificador</b> (unos 3,4 g) basta: el entero (unos 6,8 g) no da más resultado, aunque tampoco hace daño, y el bote te dura la mitad.",
+    // Día tipo en unidades (Comida › Sin pesar): [unidades, id de comun/catalogo.js]. Total ~1.830 kcal y ~136 g de proteína.
+    sinPesar: [
+      { comida: "Comida", hora: "15:15", items: [[2, "m2787"], [1, "m61302"], [0.5, "m69463"], [2, "aove"], [1, "m3028"]],
+        nota: "Pollo a la plancha con el arroz y el salteado de microondas: listo en 15 min. Si haces pasta, 1 plato normal en lugar de la bolsita." },
+      { comida: "Batido", hora: "Al terminar de entrenar", items: [[1, "hsn_evowhey"], [1, "m3824"], [1, "m20029"]],
+        nota: "Si prefieres leche, 200 ml de semidesnatada en lugar del kéfir: casi lo mismo. Echa aquí la creatina." },
+      { comida: "Cena", hora: "21:30", items: [[1, "m13628"], [2, "m69166"], [1, "m61261"], [1, "aove"], [0.5, "m51071"]],
+        nota: "Las patatas, en dados en la freidora de aire (unos 20 min), con la cucharada de aceite. Pescado azul (caballa, sardinillas o salmón) <b>al menos 3 cenas por semana</b>: ponle días fijos, por ejemplo lunes, miércoles y viernes, para no depender de acordarte. Los demás días, 1 filete de merluza y 1 cucharada más de aceite. De postre, la media tarrina de queso batido." }
+    ],
     equivalencias: [
       ["Proteína (~25 g)", "p", ["110 g de pollo o pavo crudo = 120 g de ternera magra = 150 g de merluza o bacalao",
         "= 2 latas de atún al natural = 250 g de skyr = 300 g de queso fresco batido 0 % = 1 cazo de whey",
@@ -88,7 +97,7 @@ window.PLAN = {
       ["Grasa (~10 g)", "g", ["10 g de aceite de oliva (1 cucharada) = 70 g de aguacate = 15-20 g de frutos secos"]]],
     bloques: [
       {titulo: "Cocina rápida (menos de 30 min)", lista: [
-        "Bandeja al horno: pollo o pescado + patata y verdura troceadas, todo junto, 25 min a 200 °C.",
+        "Freidora de aire: patata o batata en dados (unos 20 min a 200 °C) y pollo o pescado (10-12 min), con el aceite medido con la cuchara. Pesa siempre en crudo: al hacerse pierden agua.",
         "Legumbre de bote lavada + atún o huevo + verdura: plato hecho en 5 min.",
         "Verdura congelada salteada y arroz de vasito para los días sin tiempo.",
         "Cocina doble ración de proteína un día y guarda la mitad para el siguiente."]},

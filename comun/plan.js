@@ -74,7 +74,8 @@
   })();
 
   // ---------- Entreno ----------
-  var EJ = {};
+  // Sin prototipo: los ids vienen también de copias importadas, y uno como «constructor» no debe parecer del plan.
+  var EJ = Object.create(null);
   P.entreno.dias.forEach(function(d){ d.ej.forEach(function(e){ if (!EJ[e.id]) EJ[e.id] = e; }); });
   (function(){
     var E = P.entreno, s = secciones.entreno;
@@ -134,9 +135,12 @@
     return e && /^\d{4}-\d{2}-\d{2}$/.test(e.fecha) && typeof e.peso === "number" && e.peso > 30 && e.peso < 250 &&
       (e.cintura == null || (typeof e.cintura === "number" && e.cintura > 40 && e.cintura < 200));
   }
+  // Solo se comprueba la forma, no que el ejercicio siga en el plan: si el entrenador quita o cambia un ejercicio,
+  // sus registros se conservan (en el navegador y en la copia) aunque no se muestren, y reaparecen si vuelve al plan.
+  // Exigir EJ[e.id] aquí descartaba la sesión entera y el siguiente guardado la borraba para siempre.
   function validC(x){
     return x && /^\d{4}-\d{2}-\d{2}$/.test(x.fecha) && typeof x.dia === "string" && Array.isArray(x.ej) && x.ej.every(function(e){
-      return EJ[e.id] && typeof e.kg === "number" && e.kg >= 0 && e.kg < 500 && Array.isArray(e.reps) && e.reps.length > 0 &&
+      return e && typeof e.id === "string" && e.id !== "" && typeof e.kg === "number" && e.kg >= 0 && e.kg < 500 && Array.isArray(e.reps) && e.reps.length > 0 &&
         e.reps.every(function(r){ return Number.isInteger(r) && r >= 0 && r <= 60; });
     });
   }
@@ -147,7 +151,7 @@
   function saveC(d){ if (store) store.setItem(KEYC, JSON.stringify(d)); }
 
   // ---------- Cargas ----------
-  var DIAS = {}; P.entreno.dias.forEach(function(d){ DIAS[d.id] = d; });
+  var DIAS = Object.create(null); P.entreno.dias.forEach(function(d){ DIAS[d.id] = d; });
   function nombreDia(id){ return DIAS[id] ? DIAS[id].nombre : id; }
   function historial(id){
     var out = [];
@@ -235,7 +239,9 @@
       var lk = el("label", "Peso (kg)", "kg"), ik = el("input"); ik.inputMode = "decimal"; ik.className = "kgIn";
       ik.placeholder = last ? fmtKg(last.kg) : "kg"; if (guardado) ik.value = fmtKg(guardado.kg);
       lk.appendChild(ik); lk.appendChild(el("span", last ? "antes " + fmtKg(last.kg) : " ", "antes")); fila.appendChild(lk);
-      for (var i = 0; i < e.s; i++){
+      // Si el plan ahora tiene menos series que las guardadas ese día, se muestran también las de más: si no, volver
+      // a guardar las borraría sin avisar.
+      for (var i = 0; i < Math.max(e.s, guardado ? guardado.reps.length : 0); i++){
         var lr = el("label", "Serie " + (i+1)), ir = el("input"); ir.inputMode = "numeric"; ir.className = "repIn";
         ir.placeholder = "reps";
         if (guardado && guardado.reps[i] != null) ir.value = String(guardado.reps[i]);
@@ -268,9 +274,16 @@
     });
     if (!error && !ses.ej.length) error = "No has apuntado ningún ejercicio.";
     if (error){ cMsg.style.color = "var(--warn)"; cMsg.textContent = error; return; }
-    var d = loadC().filter(function(x){ return !(x.fecha === ses.fecha && x.dia === ses.dia); });
+    var n = ses.ej.length, todasC = loadC();
+    // Si ya había una sesión de esa fecha y ese día, se sustituye, pero se conservan los ejercicios que el formulario
+    // no muestra (quitados del plan o movidos a otro día): si no, volver a guardar los borraría.
+    var enForm = Object.create(null); cEj.querySelectorAll(".ej").forEach(function(c){ enForm[c.dataset.id] = true; });
+    todasC.forEach(function(x){
+      if (x.fecha === ses.fecha && x.dia === ses.dia) x.ej.forEach(function(e){ if (!enForm[e.id]) ses.ej.push(e); });
+    });
+    var d = todasC.filter(function(x){ return !(x.fecha === ses.fecha && x.dia === ses.dia); });
     d.push(ses); d.sort(function(a,b){ return a.fecha < b.fecha ? -1 : 1; }); saveC(d);
-    cMsg.style.color = ""; cMsg.textContent = "Entreno guardado: " + ses.ej.length + (ses.ej.length === 1 ? " ejercicio." : " ejercicios.");
+    cMsg.style.color = ""; cMsg.textContent = "Entreno guardado: " + n + (n === 1 ? " ejercicio." : " ejercicios.");
     renderC();
   });
 
@@ -283,14 +296,21 @@
       hh.slice().reverse().forEach(function(r){ var li = el("li", textoReg(r)); if (tocaSubir(id, r)) li.appendChild(el("span", "Sube peso", "sube")); ul.appendChild(li); });
       det.appendChild(ul); cHist.appendChild(det);
     });
-    if (!alguno) cHist.appendChild(el("p", "Cuando guardes tu primer entreno, aquí verás cómo progresa cada ejercicio."));
-    var todas = loadC();
+    var todas = loadC(), fuera = Object.create(null);
+    todas.forEach(function(x){ x.ej.forEach(function(e){ if (!EJ[e.id]) fuera[e.id] = true; }); });
+    var nf = Object.keys(fuera).length;
+    if (!alguno) cHist.appendChild(el("p", nf ? "Aún no hay registros de los ejercicios de tu plan actual." : "Cuando guardes tu primer entreno, aquí verás cómo progresa cada ejercicio."));
+    if (nf) cHist.appendChild(el("p", "Hay registros de " + (nf === 1 ? "1 ejercicio que ya no está" : nf + " ejercicios que ya no están") + " en tu plan. No se muestran, pero se conservan en este navegador y en la copia; si vuelven al plan, reaparecen.", "sub"));
     if (todas.length){
       var det2 = el("details"); det2.appendChild(el("summary", "Borrar un entreno"));
       todas.slice().reverse().forEach(function(x){
         var p = el("p", ddmm(x.fecha) + "/" + x.fecha.slice(0,4) + " · " + nombreDia(x.dia) + " "), b = el("button", "Borrar", "btn del"); b.type = "button";
         b.addEventListener("click", function(){
-          if (!confirm("¿Borrar el entreno del " + ddmm(x.fecha) + " (" + nombreDia(x.dia) + ")?")) return;
+          // Avisa si se llevan por delante registros que no se ven (ejercicios que ya no están en el plan).
+          var ocultos = x.ej.filter(function(e){ return !EJ[e.id]; }).length;
+          if (!confirm("¿Borrar el entreno del " + ddmm(x.fecha) + " (" + nombreDia(x.dia) + ")?" + (ocultos
+            ? " Incluye " + (ocultos === 1 ? "1 ejercicio que ya no está" : ocultos + " ejercicios que ya no están") + " en tu plan y no se ve en el historial."
+            : ""))) return;
           saveC(loadC().filter(function(y){ return !(y.fecha === x.fecha && y.dia === x.dia); })); renderC();
         });
         p.appendChild(b); det2.appendChild(p);
@@ -573,7 +593,7 @@
       render(); renderC();
       decir("Copia recuperada: " + inc.length + " pesadas y " + incC.length + " entrenos." +
         (cambian ? " " + cambian + (cambian === 1 ? " registro ya existía con otros valores y se ha sustituido" : " registros ya existían con otros valores y se han sustituido") + " por los de la copia." : "") +
-        (fuera ? " " + fuera + (fuera === 1 ? " registro no se ha podido leer" : " registros no se han podido leer") + " (datos incompletos o ejercicios que ya no están en el plan): coméntaselo a tu entrenador." : ""), fuera > 0 || cambian > 0);
+        (fuera ? " " + fuera + (fuera === 1 ? " registro no se ha podido leer" : " registros no se han podido leer") + " (datos incompletos o dañados): coméntaselo a tu entrenador." : ""), fuera > 0 || cambian > 0);
     };
     rd.readAsText(f);
   });

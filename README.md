@@ -31,7 +31,10 @@ muestra «Plan de <Nombre>» y lo guarda en el navegador. Sin `#`, muestra el t�
 
 ## Cambiar un plan
 Editar `<alias>/datos.js` y subirlo. Los registros no se pierden mientras no cambien sus `claves`.
-Los `id` de los ejercicios enlazan el historial de cargas: conservarlos si el ejercicio sigue siendo el mismo.
+Los `id` de los ejercicios enlazan el historial de cargas: **no cambiar nunca el `id` de un ejercicio que ya tiene
+registros** (ni para corregir una errata). Si el ejercicio cambia, darle un `id` nuevo. Los registros de un ejercicio
+que se quita del plan no se borran: se conservan en el navegador y en la copia sin mostrarse, y reaparecen si vuelve
+al plan con el mismo `id`.
 
 ## Lo que ve cada persona
 - **Peso:** la media de la semana como cifra principal (con aviso si hay menos de 3 pesadas), un gráfico con cada

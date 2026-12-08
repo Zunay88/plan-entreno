@@ -1,0 +1,92 @@
+/* Estilos comunes de las páginas de plan. Cada persona tiene <alias>/index.html y <alias>/datos.js */
+:root{
+  --bg:#f6f4f1; --card:#ffffff; --ink:#1f2328; --muted:#5f6670; --line:#e4e0da;
+  --accent:#0f766e; --accent-soft:#e6f3f1; --warn:#b45309; --warn-soft:#fdf3e6;
+  --p:#2563eb; --dia:#5b8fd6; --media:#008574; --c:#d97706; --g:#9333ea; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:16px}
+body > header{background:var(--accent);color:#fff;padding:22px 18px 16px;padding-top:max(22px, env(safe-area-inset-top))}
+body > header h1{margin:0;font-size:1.5rem}
+body > header p{margin:4px 0 0;opacity:.9;font-size:.95rem}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 auto;border:0;background:none;font:inherit;padding:14px 10px;font-size:.92rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+nav button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+main{max-width:860px;margin:0 auto;padding:16px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+h2{font-size:1.2rem;margin:0 0 10px}
+h3{font-size:1.05rem;margin:14px 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--accent-soft);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:1.35rem}
+.kpi span{color:var(--muted);font-size:.85rem}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:.85rem}
+.week div{border-radius:10px;padding:8px 2px;background:#f1efeb}
+.week .t{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.week .x{background:#fde8d7;color:var(--warn);font-weight:600}
+.week small{display:block;color:var(--muted);font-weight:400}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f1efeb;font-weight:600;white-space:nowrap}
+td:first-child{font-weight:600}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs2 button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;color:var(--ink)}
+.tabs2 button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 12px;border-radius:8px;font-size:.92rem}
+.tip{background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 12px;border-radius:8px;font-size:.92rem}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+ul{padding-left:20px;margin:6px 0} li{margin:3px 0}
+.meal{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.meal .cab{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px}
+.meal .cab{gap:10px}
+.meal .cab span{color:var(--muted);font-weight:500;white-space:nowrap}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+.btn{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.btn.sec{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.btn.del{background:none;color:var(--warn);padding:4px 8px;font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.msg{min-height:1.3em;font-size:.9rem;color:var(--accent);margin-top:8px}
+svg text{font-size:11px;fill:var(--muted)}
+textarea{width:100%;min-height:120px;font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:10px;padding:8px}
+.ej{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.ej h4{margin:0 0 2px;font-size:1rem}
+.ej .obj{color:var(--muted);font-size:.85rem}
+.ej .ult{font-size:.85rem;margin:6px 0}
+.sube{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:600;margin-left:6px}
+.series{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:6px}
+.series label{width:58px}
+.series label.kg{width:78px}
+.series input{padding:8px;text-align:center}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:600}
+.sub{font-size:.9rem;color:var(--muted)}
+footer{max-width:860px;margin:0 auto;padding:6px 16px 30px;color:var(--muted);font-size:.8rem}
+/* Cifra principal de la pestaña Peso: la media semanal */
+.hero .eti{font-size:.9rem;color:var(--muted);font-weight:600}
+.hero .valor{font-size:2.4rem;font-weight:700;line-height:1.1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.hero .valor small{font-size:1rem;font-weight:600;color:var(--muted)}
+.hero p{margin:6px 0 0}
+/* Gráfico de peso: leyenda con muestra de línea, etiqueta final y caja al tocar */
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.leyenda span{display:flex;align-items:center;gap:6px}
+.leyenda i{display:inline-block;width:18px;border-radius:2px}
+.leyenda i.dia{height:2px;background:var(--dia)}
+.leyenda i.media{height:4px;background:var(--media)}
+svg text.fin{font-size:12px;font-weight:700;fill:var(--ink)}
+.graf svg{touch-action:pan-y}
+.tipgraf{position:absolute;top:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.82rem;box-shadow:0 2px 8px rgba(0,0,0,.08);pointer-events:none;white-space:nowrap}
+/* Cargas: lo de la última vez bajo cada serie y lo que toca hoy */
+.ej .hoy{font-size:.88rem;margin:4px 0;color:var(--ink)}
+.ej .hoy .sube{margin:0 4px 0 0}
+.series .antes{font-size:.75rem;color:var(--muted);text-align:center}
+/* Tus datos: borrado con confirmación en la página */
+.btn:disabled{opacity:.45;cursor:default}
+.btn.peligro{background:var(--warn)}
+.confirma{border:1px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.confirma p{margin:0}

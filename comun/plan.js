@@ -1,0 +1,606 @@
+/* Página de plan común. Lee window.PLAN (definido en <alias>/datos.js) y monta las pestañas.
+   Los textos de PLAN los escribe el entrenador (se insertan como HTML); lo que apunta la persona se inserta
+   siempre como texto. */
+(function(){
+  "use strict";
+  var P = window.PLAN;
+  if (!P) { document.body.textContent = "Falta el fichero de datos del plan."; return; }
+
+  // ---------- utilidades ----------
+  function el(tag, txt, cls){ var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+  function h(tag, html, cls){ var e = document.createElement(tag); e.innerHTML = html; if (cls) e.className = cls; return e; }
+  function lista(items){ var ul = el("ul"); items.forEach(function(t){ ul.appendChild(h("li", t)); }); return ul; }
+  function card(titulo){ var c = el("div", null, "card"); if (titulo) c.appendChild(el("h2", titulo)); return c; }
+  function tabla(cab, filas, html){
+    var w = el("div", null, "scroll"), t = el("table"), r = el("tr");
+    cab.forEach(function(x){ r.appendChild(el("th", x)); }); t.appendChild(r);
+    filas.forEach(function(f){ var tr = el("tr"); f.forEach(function(x){ tr.appendChild(html ? h("td", x) : el("td", x)); }); t.appendChild(tr); });
+    w.appendChild(t); return w;
+  }
+  function num(s){ s = String(s || "").trim().replace(",", "."); if (!s) return null; var n = Number(s); return isFinite(n) ? Math.round(n*10)/10 : NaN; }
+  function fmt(n, dec){ return n == null ? "–" : n.toFixed(dec == null ? 1 : dec).replace(".", ","); }
+  function fmtKg(n){ return Number.isInteger(n) ? String(n) : fmt(n); }
+  function parseDate(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function iso(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+  function ddmm(s){ var p = s.split("-"); return p[2] + "/" + p[1]; }
+  function monday(s){ var d = parseDate(s); var w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return iso(d); }
+
+  // ---------- nombre ----------
+  // El nombre va en el enlace que se le manda (…/alias/#Nombre): lo que sigue a # no llega al servidor ni está en el
+  // repositorio. Se guarda también en el navegador por si un día abre la página sin él.
+  var claveNombre = P.claves.peso + "-nombre", nombre = null;
+  try {
+    var hs = decodeURIComponent(location.hash.slice(1)).trim();
+    if (/^[\p{L} '-]{1,30}$/u.test(hs)) { nombre = hs; localStorage.setItem(claveNombre, nombre); }
+    else nombre = localStorage.getItem(claveNombre);
+  } catch(e) {}
+  var titulo = nombre ? "Plan de " + nombre : P.titulo;
+
+  // ---------- cabecera y pestañas ----------
+  document.title = titulo;
+  var mt = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (mt) mt.setAttribute("content", titulo);
+  var head = el("header"); head.appendChild(el("h1", titulo)); head.appendChild(h("p", P.subtitulo));
+  var nav = el("nav"); nav.setAttribute("role", "tablist");
+  var main = el("main");
+  var TABS = [["resumen","Resumen"],["entreno","Entreno"],["comida","Comida"],["cargas","Cargas"],["registro","Peso"]];
+  var secciones = {};
+  TABS.forEach(function(t, i){
+    var b = el("button", t[1]); b.setAttribute("role", "tab"); b.dataset.tab = t[0]; b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    nav.appendChild(b);
+    var s = el("section"); s.id = t[0]; s.hidden = i !== 0; secciones[t[0]] = s; main.appendChild(s);
+  });
+  nav.addEventListener("click", function(ev){
+    var b = ev.target.closest("button"); if (!b) return;
+    nav.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-selected", x === b ? "true" : "false"); secciones[x.dataset.tab].hidden = x !== b; });
+    window.scrollTo(0, 0);
+  });
+  var foot = el("footer", "Plan orientativo entre amigos, basado en la evidencia científica actual. No sustituye a un dietista-nutricionista colegiado ni a un médico.");
+  document.body.textContent = "";
+  [head, nav, main, foot].forEach(function(x){ document.body.appendChild(x); });
+
+  // ---------- Resumen ----------
+  (function(){
+    var R = P.resumen, s = secciones.resumen;
+    var c1 = card("Tu plan en una mirada"), k = el("div", null, "kpis");
+    R.kpis.forEach(function(x){ var d = el("div", null, "kpi"); d.appendChild(el("b", x[0])); d.appendChild(el("span", x[1])); k.appendChild(d); });
+    c1.appendChild(k); s.appendChild(c1);
+    var c2 = card("Tu semana"), wk = el("div", null, "week");
+    R.semana.forEach(function(x){ var d = el("div", x[0], x[2] || null); d.appendChild(el("small", x[1])); wk.appendChild(d); });
+    c2.appendChild(wk);
+    if (R.dia){ c2.appendChild(el("h3", "Tu día")); c2.appendChild(lista(R.dia.map(function(x){ return "<b>" + x[0] + "</b> · " + x[1]; }))); }
+    if (R.tipDia) c2.appendChild(h("p", R.tipDia, "tip"));
+    s.appendChild(c2);
+    (R.bloques || []).forEach(function(b){ var c = card(b.titulo); if (b.texto) c.appendChild(h("p", b.texto)); if (b.lista) c.appendChild(lista(b.lista)); s.appendChild(c); });
+  })();
+
+  // ---------- Entreno ----------
+  var EJ = {};
+  P.entreno.dias.forEach(function(d){ d.ej.forEach(function(e){ if (!EJ[e.id]) EJ[e.id] = e; }); });
+  (function(){
+    var E = P.entreno, s = secciones.entreno;
+    var c1 = card("Cómo leer la rutina"); c1.appendChild(lista(E.intro)); s.appendChild(c1);
+    var c2 = card(), botones = el("div", null, "tabs2"); c2.appendChild(botones);
+    var cajas = {};
+    E.dias.forEach(function(d, i){
+      var b = el("button", d.nombre); b.type = "button"; b.dataset.dia = d.id; b.setAttribute("aria-pressed", i === 0 ? "true" : "false"); botones.appendChild(b);
+      var caja = el("div"); caja.hidden = i !== 0; cajas[d.id] = caja;
+      caja.appendChild(tabla(["Ejercicio","Series efectivas","Rango de reps","RIR objetivo","Descanso","Notas técnicas clave"],
+        d.ej.map(function(e){ return [e.n, e.st || String(e.s), e.min + "-" + e.max, e.rir, e.d, e.notas]; })));
+      if (d.tip) caja.appendChild(h("p", d.tip, "tip"));
+      c2.appendChild(caja);
+    });
+    botones.addEventListener("click", function(ev){
+      var b = ev.target.closest("button"); if (!b) return;
+      botones.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); cajas[x.dataset.dia].hidden = x !== b; });
+    });
+    s.appendChild(c2);
+    if (E.extra){ var c3 = card(E.extra.titulo); c3.appendChild(lista(E.extra.lista)); s.appendChild(c3); }
+  })();
+
+  // ---------- Comida ----------
+  (function(){
+    var C = P.comida, s = secciones.comida;
+    var c1 = card("Tus números al día"), bar = el("div", null, "bar"); bar.setAttribute("aria-hidden", "true");
+    // macros: [nombre, gramos, kcal, % de la barra, color]. Sin g/kg a propósito: junto a los gramos revela el peso.
+    C.macros.forEach(function(m){ var d = el("div"); d.style.width = m[3] + "%"; d.style.background = "var(--" + m[4] + ")"; bar.appendChild(d); });
+    c1.appendChild(bar);
+    var filas = C.macros.map(function(m){ return ['<span class="dot" style="background:var(--' + m[4] + ')"></span>' + m[0], m[1], String(m[2])]; });
+    filas.push(["Total", "", "<b>" + C.total + "</b>"]);
+    c1.appendChild(tabla(["Macro","Gramos","kcal"], filas, true));
+    if (C.notaMacros) c1.appendChild(h("p", C.notaMacros));
+    s.appendChild(c1);
+    var c2 = card("Día tipo");
+    if (C.pesos) c2.appendChild(h("p", C.pesos, "note"));
+    C.comidas.forEach(function(m){
+      var d = el("div", null, "meal"), cab = el("div", null, "cab");
+      cab.appendChild(el("span", m[0])); cab.lastChild.style.cssText = "color:inherit;font-weight:700;white-space:normal"; cab.appendChild(el("span", m[1]));
+      d.appendChild(cab); d.appendChild(h("div", m[2])); c2.appendChild(d);
+    });
+    if (C.tipComida) c2.appendChild(h("p", C.tipComida, "tip"));
+    s.appendChild(c2);
+    var c3 = card("Cambia alimentos sin descuadrar");
+    c3.appendChild(h("p", "Cambia cualquier alimento por otro del <b>mismo grupo</b> y en la cantidad indicada."));
+    C.equivalencias.forEach(function(g){ c3.appendChild(h("h3", '<span class="dot" style="background:var(--' + g[1] + ')"></span>' + g[0])); c3.appendChild(lista(g[2])); });
+    s.appendChild(c3);
+    (C.bloques || []).forEach(function(b){ var c = card(b.titulo); if (b.texto) c.appendChild(h("p", b.texto)); if (b.lista) c.appendChild(lista(b.lista)); s.appendChild(c); });
+  })();
+
+  // ---------- almacenamiento ----------
+  var KEY = P.claves.peso, KEYC = P.claves.cargas;
+  var store = null;
+  try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); store = localStorage; } catch(e) {}
+
+  function valid(e){
+    return e && /^\d{4}-\d{2}-\d{2}$/.test(e.fecha) && typeof e.peso === "number" && e.peso > 30 && e.peso < 250 &&
+      (e.cintura == null || (typeof e.cintura === "number" && e.cintura > 40 && e.cintura < 200));
+  }
+  function validC(x){
+    return x && /^\d{4}-\d{2}-\d{2}$/.test(x.fecha) && typeof x.dia === "string" && Array.isArray(x.ej) && x.ej.every(function(e){
+      return EJ[e.id] && typeof e.kg === "number" && e.kg >= 0 && e.kg < 500 && Array.isArray(e.reps) && e.reps.length > 0 &&
+        e.reps.every(function(r){ return Number.isInteger(r) && r >= 0 && r <= 60; });
+    });
+  }
+  function leer(k, ok){ if (!store) return []; try { var d = JSON.parse(store.getItem(k) || "[]"); return Array.isArray(d) ? d.filter(ok) : []; } catch(e){ return []; } }
+  function load(){ return leer(KEY, valid); }
+  function save(d){ if (store) store.setItem(KEY, JSON.stringify(d)); }
+  function loadC(){ return leer(KEYC, validC); }
+  function saveC(d){ if (store) store.setItem(KEYC, JSON.stringify(d)); }
+
+  // ---------- Cargas ----------
+  var DIAS = {}; P.entreno.dias.forEach(function(d){ DIAS[d.id] = d; });
+  function nombreDia(id){ return DIAS[id] ? DIAS[id].nombre : id; }
+  function historial(id){
+    var out = [];
+    loadC().forEach(function(s){ s.ej.forEach(function(e){ if (e.id === id) out.push({fecha:s.fecha, dia:s.dia, kg:e.kg, reps:e.reps}); }); });
+    return out.sort(function(a,b){ return a.fecha < b.fecha ? -1 : 1; });
+  }
+  // Pauta de un ejercicio en un día concreto: un mismo ejercicio puede tener distintas series según el día
+  // (p. ej. 3 el lunes y 2 el viernes). Si el día ya no existe en el plan, se usa su primera aparición.
+  function pauta(id, dia){
+    var d = DIAS[dia], e = d && d.ej.filter(function(x){ return x.id === id; })[0];
+    return e || EJ[id];
+  }
+  // Se juzga con la pauta del día en que se hizo la sesión.
+  function tocaSubir(id, reg){ var e = pauta(id, reg.dia); return reg.reps.length >= e.s && reg.reps.every(function(r){ return r >= e.max; }); }
+  // Qué toca hoy según la doble progresión, a partir de la última sesión (W1). La carga inicial la fija el entrenador:
+  // sin registros no se sugiere ningún peso. eHoy es la pauta del día elegido (su mínimo y su incremento).
+  function consejoHoy(eHoy, last){
+    var s = el("div", null, "hoy");
+    if (!last){ s.textContent = "Primera vez: usa el peso que te haya indicado tu entrenador y apúntalo."; return s; }
+    if (tocaSubir(eHoy.id, last)){
+      s.appendChild(el("span", "Sube peso", "sube"));
+      var inc = typeof eHoy.inc === "number" && eHoy.inc > 0 ? eHoy.inc : null;
+      s.appendChild(document.createTextNode(inc
+        ? " Hoy: " + fmtKg(Math.round((last.kg + inc) * 100) / 100) + " kg y vuelve a " + eHoy.min + " reps."
+        : " Hoy: súbelo lo mínimo posible y vuelve a " + eHoy.min + " reps."));
+      return s;
+    }
+    var eAnt = pauta(eHoy.id, last.dia), faltan = [];
+    for (var i = 0; i < Math.max(eAnt.s, last.reps.length); i++){
+      var r = last.reps[i];
+      if (r == null) faltan.push("serie " + (i+1) + " (sin hacer)");
+      else if (r < eAnt.max) faltan.push("serie " + (i+1) + " (" + r + " → " + eAnt.max + ")");
+    }
+    s.textContent = faltan.length
+      ? "Hoy: mantén " + fmtKg(last.kg) + " kg y busca una repetición más en " + faltan.join(", ") + "."
+      : "Hoy: mantén " + fmtKg(last.kg) + " kg y busca llegar a " + eAnt.max + " reps en todas las series.";
+    return s;
+  }
+  function textoReg(r){ return ddmm(r.fecha) + " · " + fmtKg(r.kg) + " kg × " + r.reps.join(", "); }
+  function ultimasCargas(){
+    return Object.keys(EJ).map(function(id){
+      var hh = historial(id); if (!hh.length) return null;
+      var u = hh[hh.length-1]; return {nombre:EJ[id].n, fecha:u.fecha, kg:u.kg, reps:u.reps, sube:tocaSubir(id, u)};
+    }).filter(Boolean);
+  }
+
+  var sc = secciones.cargas;
+  var cc = card("Apunta tu entreno");
+  cc.appendChild(h("p", "Elige el día, escribe el peso y las repeticiones de cada serie y pulsa <b>Guardar</b>. Debajo de cada serie verás lo que hiciste la última vez."));
+  cc.appendChild(h("p", "<b>Regla de doble progresión:</b> cuando hagas el tope del rango de repeticiones en <b>todas</b> las series con el RIR objetivo, la próxima vez sube peso y vuelve al mínimo del rango. Si no, mantén el peso y busca una repetición más.", "tip"));
+  var cDias = el("div", null, "tabs2"); cc.appendChild(cDias);
+  var lf = el("label", "Fecha"); lf.style.maxWidth = "200px"; var cFecha = el("input"); cFecha.type = "date"; cFecha.value = iso(new Date()); lf.appendChild(cFecha); cc.appendChild(lf);
+  var cEj = el("div"); cEj.style.marginTop = "12px"; cc.appendChild(cEj);
+  var rowG = el("div", null, "row"), bG = el("button", "Guardar entreno", "btn"); bG.type = "button"; rowG.appendChild(bG); cc.appendChild(rowG);
+  var cMsg = el("div", null, "msg"); cMsg.setAttribute("role", "status"); cc.appendChild(cMsg);
+  cc.appendChild(h("p", "Subir «lo mínimo» suele ser 2,5-5 kg en torso y 5-10 kg en piernas. En mancuernas, apunta el peso de una mancuerna.", "sub"));
+  cc.appendChild(h("p", "La copia de seguridad de tus cargas y tu peso está en la pestaña <b>Peso</b>, en «Tus datos».", "sub"));
+  sc.appendChild(cc);
+  var ch = card("Historial por ejercicio"), cHist = el("div"); ch.appendChild(cHist); sc.appendChild(ch);
+
+  var porDiaSemana = {};
+  P.entreno.dias.forEach(function(d){
+    var abrev = {"Lun":1,"Mar":2,"Mié":3,"Jue":4,"Vie":5,"Sáb":6,"Dom":0}[d.nombre.slice(0,3)];
+    if (abrev != null && porDiaSemana[abrev] == null) porDiaSemana[abrev] = d.id;
+  });
+  var diaSel = porDiaSemana[new Date().getDay()] || P.entreno.dias[0].id;
+  P.entreno.dias.forEach(function(d){ var b = el("button", d.nombre); b.type = "button"; b.dataset.dia = d.id; cDias.appendChild(b); });
+  cDias.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (!b) return; diaSel = b.dataset.dia; renderC(); });
+  cFecha.addEventListener("change", renderC);
+
+  function renderC(){
+    cDias.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.dia === diaSel ? "true" : "false"); });
+    var hoy = loadC().filter(function(x){ return x.fecha === cFecha.value && x.dia === diaSel; })[0];
+    cEj.textContent = "";
+    DIAS[diaSel].ej.forEach(function(e){
+      var c = el("div", null, "ej"); c.dataset.id = e.id;
+      c.appendChild(el("h4", e.n));
+      c.appendChild(el("div", (e.st || e.s + " series") + " de " + e.min + "-" + e.max + " reps" + (e.rir != null && e.rir !== "" ? " · RIR " + e.rir : ""), "obj"));
+      var prev = historial(e.id).filter(function(r){ return r.fecha < cFecha.value; });
+      var last = prev.length ? prev[prev.length-1] : null;
+      c.appendChild(el("div", last ? "Última vez: " + textoReg(last) : "Aún no hay registros.", "ult"));
+      c.appendChild(consejoHoy(e, last));
+      var guardado = hoy && hoy.ej.filter(function(x){ return x.id === e.id; })[0];
+      var fila = el("div", null, "series");
+      var lk = el("label", "Peso (kg)", "kg"), ik = el("input"); ik.inputMode = "decimal"; ik.className = "kgIn";
+      ik.placeholder = last ? fmtKg(last.kg) : "kg"; if (guardado) ik.value = fmtKg(guardado.kg);
+      lk.appendChild(ik); lk.appendChild(el("span", last ? "antes " + fmtKg(last.kg) : " ", "antes")); fila.appendChild(lk);
+      for (var i = 0; i < e.s; i++){
+        var lr = el("label", "Serie " + (i+1)), ir = el("input"); ir.inputMode = "numeric"; ir.className = "repIn";
+        ir.placeholder = "reps";
+        if (guardado && guardado.reps[i] != null) ir.value = String(guardado.reps[i]);
+        lr.appendChild(ir); lr.appendChild(el("span", last && last.reps[i] != null ? "antes " + last.reps[i] : " ", "antes")); fila.appendChild(lr);
+      }
+      c.appendChild(fila); cEj.appendChild(c);
+    });
+    renderHist(); renderDatos();
+  }
+
+  bG.addEventListener("click", function(){
+    var ses = {fecha:cFecha.value, dia:diaSel, ej:[]}, error = "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ses.fecha)) error = "Elige una fecha.";
+    cEj.querySelectorAll(".ej").forEach(function(c){
+      if (error) return;
+      var kgTxt = c.querySelector(".kgIn").value.trim();
+      var todas = Array.prototype.map.call(c.querySelectorAll(".repIn"), function(i){ return i.value.trim(); });
+      var reps = todas.filter(function(v){ return v !== ""; });
+      if (!kgTxt && !reps.length) return;
+      // Cada posición es una serie («antes N» y el consejo de hoy dependen de ello): solo se pueden dejar en blanco
+      // las últimas series, no una del medio.
+      if (todas.slice(0, reps.length).indexOf("") !== -1){
+        error = "En «" + EJ[c.dataset.id].n + "», apunta las series en orden: solo puedes dejar en blanco las últimas."; return;
+      }
+      var kg = num(kgTxt), r = reps.map(Number);
+      if (kg === null || isNaN(kg) || kg < 0 || kg >= 500 || !r.length || !r.every(function(x){ return Number.isInteger(x) && x >= 0 && x <= 60; })){
+        error = "Revisa «" + EJ[c.dataset.id].n + "»: peso en kg y repeticiones en números enteros."; return;
+      }
+      ses.ej.push({id:c.dataset.id, kg:kg, reps:r});
+    });
+    if (!error && !ses.ej.length) error = "No has apuntado ningún ejercicio.";
+    if (error){ cMsg.style.color = "var(--warn)"; cMsg.textContent = error; return; }
+    var d = loadC().filter(function(x){ return !(x.fecha === ses.fecha && x.dia === ses.dia); });
+    d.push(ses); d.sort(function(a,b){ return a.fecha < b.fecha ? -1 : 1; }); saveC(d);
+    cMsg.style.color = ""; cMsg.textContent = "Entreno guardado: " + ses.ej.length + (ses.ej.length === 1 ? " ejercicio." : " ejercicios.");
+    renderC();
+  });
+
+  function renderHist(){
+    cHist.textContent = ""; var alguno = false;
+    Object.keys(EJ).forEach(function(id){
+      var hh = historial(id); if (!hh.length) return; alguno = true;
+      var det = el("details"); det.appendChild(el("summary", EJ[id].n + " · " + fmtKg(hh[0].kg) + " → " + fmtKg(hh[hh.length-1].kg) + " kg"));
+      var ul = el("ul");
+      hh.slice().reverse().forEach(function(r){ var li = el("li", textoReg(r)); if (tocaSubir(id, r)) li.appendChild(el("span", "Sube peso", "sube")); ul.appendChild(li); });
+      det.appendChild(ul); cHist.appendChild(det);
+    });
+    if (!alguno) cHist.appendChild(el("p", "Cuando guardes tu primer entreno, aquí verás cómo progresa cada ejercicio."));
+    var todas = loadC();
+    if (todas.length){
+      var det2 = el("details"); det2.appendChild(el("summary", "Borrar un entreno"));
+      todas.slice().reverse().forEach(function(x){
+        var p = el("p", ddmm(x.fecha) + "/" + x.fecha.slice(0,4) + " · " + nombreDia(x.dia) + " "), b = el("button", "Borrar", "btn del"); b.type = "button";
+        b.addEventListener("click", function(){
+          if (!confirm("¿Borrar el entreno del " + ddmm(x.fecha) + " (" + nombreDia(x.dia) + ")?")) return;
+          saveC(loadC().filter(function(y){ return !(y.fecha === x.fecha && y.dia === x.dia); })); renderC();
+        });
+        p.appendChild(b); det2.appendChild(p);
+      });
+      cHist.appendChild(det2);
+    }
+  }
+
+  // ---------- Peso ----------
+  var sr = secciones.registro;
+  // Cifra principal: la media de la semana, no la pesada del día (S2), y aviso neutro si hay pocas pesadas (S3).
+  var c0 = card(), hero = el("div", null, "hero"); hero.setAttribute("role", "status"); c0.appendChild(hero); sr.appendChild(c0);
+  var c1 = card("Apunta tu peso");
+  c1.appendChild(h("p", "Pésate <b>en ayunas, después de ir al baño</b>, entre 3 y 7 mañanas por semana. La cintura, una vez por semana, a la altura del ombligo."));
+  var form = el("form"); form.autocomplete = "off";
+  function campo(txt, tipo){ var l = el("label", txt), i = el("input"); if (tipo === "date") i.type = "date"; else { i.type = "text"; i.inputMode = "decimal"; } l.appendChild(i); form.appendChild(l); return i; }
+  var fFecha = campo("Fecha", "date"), fPeso = campo("Peso (kg)"), fCin = campo("Cintura (cm, opcional)");
+  fFecha.required = true; fPeso.required = true; fPeso.placeholder = "Ej.: 82,4"; fCin.placeholder = "Opcional"; fFecha.value = iso(new Date());
+  var bS = el("button", "Guardar", "btn"); bS.type = "submit"; form.appendChild(bS); c1.appendChild(form);
+  var msg = el("div", null, "msg"); msg.setAttribute("role", "status"); c1.appendChild(msg);
+  if (!store) c1.appendChild(h("p", "Este navegador no deja guardar datos. Abre la página desde su dirección web en Safari o Chrome.", "note"));
+  sr.appendChild(c1);
+  var c2 = card("Medias semanales");
+  c2.appendChild(el("p", "La que cuenta es la media de cada semana (de lunes a domingo), no la pesada de un día: el peso sube y baja unos cientos de gramos de un día a otro por agua y comida.", "sub"));
+  var graf = el("div", null, "graf"), tSem = el("table"), wS = el("div", null, "scroll"); wS.appendChild(tSem);
+  c2.appendChild(graf); c2.appendChild(wS); sr.appendChild(c2);
+  var c3 = card("Enviar por WhatsApp");
+  c3.appendChild(el("p", "Pulsa el botón y pega el texto por WhatsApp antes de cada revisión. Incluye tus pesadas y la última carga de cada ejercicio."));
+  var rowC = el("div", null, "row"), bCop = el("button", "Copiar resumen", "btn"); bCop.type = "button"; rowC.appendChild(bCop); c3.appendChild(rowC);
+  var ta = el("textarea"); ta.readOnly = true; ta.hidden = true; c3.appendChild(ta); sr.appendChild(c3);
+  var c4 = card("Todas las pesadas"), tDias = el("table"), wD = el("div", null, "scroll"); wD.appendChild(tDias); c4.appendChild(wD);
+  sr.appendChild(c4);
+
+  // ---------- Tus datos: copia, recuperación y borrado (S1) ----------
+  var KEYCOPIA = KEY + "-copia";
+  var c5 = card("Tus datos");
+  c5.appendChild(h("p", "Tus pesadas y tus cargas se guardan <b>solo en este navegador</b>, sin cifrar: no se envían a ningún sitio, pero las puede ver cualquiera que use este móvil. Si borras los datos del navegador, usas el modo incógnito o cambias de móvil, <b>se pierden</b>. Descarga una copia de vez en cuando, por ejemplo antes de cada revisión.", "note"));
+  c5.appendChild(el("p", "La copia contiene tu peso: guárdala en un sitio tuyo y envíala solo por un canal privado, como un mensaje directo a tu entrenador.", "sub"));
+  var dEstado = el("p", null, "sub"); c5.appendChild(dEstado);
+  var rowB = el("div", null, "row"), bExp = el("button", "Descargar copia", "btn sec"); bExp.type = "button";
+  var lImp = el("label", "Recuperar copia", "btn sec"); lImp.style.cssText = "flex-direction:row;color:var(--accent)";
+  var fImp = el("input"); fImp.type = "file"; fImp.accept = "application/json,.json"; fImp.hidden = true; lImp.appendChild(fImp);
+  var bBor = el("button", "Borrar todo", "btn del"); bBor.type = "button";
+  rowB.appendChild(bExp); rowB.appendChild(lImp); rowB.appendChild(bBor); c5.appendChild(rowB);
+  // Confirmación en la página, sin ventanas emergentes (Q3).
+  var conf = el("div", null, "confirma"); conf.hidden = true;
+  var confTxt = el("p"), rowConf = el("div", null, "row");
+  var bConfExp = el("button", "Descargar copia antes", "btn sec"), bConfSi = el("button", "Sí, borrar todo", "btn peligro"), bConfNo = el("button", "Cancelar", "btn sec");
+  [bConfExp, bConfSi, bConfNo].forEach(function(b){ b.type = "button"; rowConf.appendChild(b); });
+  conf.appendChild(confTxt); conf.appendChild(rowConf); c5.appendChild(conf);
+  var dMsg = el("div", null, "msg"); dMsg.setAttribute("role", "status"); c5.appendChild(dMsg);
+  // Antes de «Todas las pesadas», que crece con el tiempo: así no queda al fondo de la página.
+  c5.classList.add("datos"); sr.insertBefore(c5, c4);
+
+  function diasDesde(s){ return Math.round((parseDate(iso(new Date())).getTime() - parseDate(s).getTime()) / 864e5); }
+  function renderDatos(){
+    var np = load().length, nc = loadC().length, u = null;
+    try { u = store && store.getItem(KEYCOPIA); } catch(e) {}
+    if (u && !/^\d{4}-\d{2}-\d{2}$/.test(u)) u = null;
+    if (!np && !nc) dEstado.textContent = "Aún no hay datos guardados en este navegador.";
+    else if (!u) dEstado.textContent = "Aún no has descargado ninguna copia (" + np + " pesadas y " + nc + " entrenos guardados).";
+    else { var n = diasDesde(u);
+      dEstado.textContent = "Última copia: " + (n <= 0 ? "hoy" : n === 1 ? "ayer" : "hace " + n + " días") + " (" + ddmm(u) + "/" + u.slice(0,4) + ")."; }
+    bBor.disabled = !np && !nc;
+    // Si la confirmación está abierta y los datos cambian (se recupera una copia, se apunta algo), recalcula lo que
+    // se va a borrar para que el texto diga siempre la verdad.
+    if (!conf.hidden) textoConf();
+  }
+  function decir(txt, aviso){ dMsg.style.color = aviso ? "var(--warn)" : ""; dMsg.textContent = txt; }
+
+  function weeks(d){
+    var m = {};
+    d.forEach(function(e){
+      var k = monday(e.fecha);
+      (m[k] = m[k] || {inicio:k, pesos:[], cintura:null, fc:""}).pesos.push(e.peso);
+      if (e.cintura != null && e.fecha >= m[k].fc) { m[k].cintura = e.cintura; m[k].fc = e.fecha; }
+    });
+    return Object.keys(m).sort().map(function(k){ var w = m[k]; w.media = w.pesos.reduce(function(a,b){ return a+b; }, 0) / w.pesos.length; return w; });
+  }
+
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var e = {fecha: fFecha.value, peso: num(fPeso.value), cintura: num(fCin.value)};
+    if (!valid(e)) { msg.textContent = "Revisa los datos: peso en kg (por ejemplo 82,4) y cintura en cm."; msg.style.color = "var(--warn)"; return; }
+    var d = load().filter(function(x){ return x.fecha !== e.fecha; });
+    d.push(e); d.sort(function(a,b){ return a.fecha < b.fecha ? -1 : 1; }); save(d);
+    msg.style.color = ""; msg.textContent = "Guardado: " + ddmm(e.fecha) + " · " + fmt(e.peso) + " kg" + (e.cintura != null ? " · " + fmt(e.cintura) + " cm" : "");
+    fPeso.value = ""; fCin.value = ""; render();
+  });
+
+  // Cambio entre dos medias, calculado con las cifras redondeadas que se ven (sin «+0,0 kg»). Color neutro siempre.
+  function cambio(a, b){
+    var dif = Math.round(a*10)/10 - Math.round(b*10)/10; if (Math.abs(dif) < 0.05) return null;
+    var pct = dif / b * 100;
+    return (dif > 0 ? "+" : "") + fmt(dif) + " kg (" + (pct > 0 ? "+" : "") + fmt(pct) + " %)";
+  }
+  function renderHero(w){
+    hero.textContent = "";
+    if (!w.length){ hero.appendChild(el("p", "Cuando apuntes tus pesadas, aquí verás la media de tu semana.", "sub")); return; }
+    var x = w[w.length-1], enCurso = x.inicio === monday(iso(new Date()));
+    hero.appendChild(el("div", enCurso ? "Media de esta semana (en curso)" : "Media de la semana del " + ddmm(x.inicio), "eti"));
+    var v = el("div", null, "valor"); v.appendChild(document.createTextNode(fmt(x.media))); v.appendChild(el("small", " kg")); hero.appendChild(v);
+    var det = x.pesos.length + (x.pesos.length === 1 ? " pesada" : " pesadas");
+    if (w.length > 1){
+      var p = w[w.length-2], cb = cambio(x.media, p.media);
+      det += " · " + (cb ? cb + " respecto a" : "igual que") + " la semana del " + ddmm(p.inicio);
+    }
+    hero.appendChild(el("div", det, "sub"));
+    if (x.pesos.length < 3) hero.appendChild(el("p", (enCurso ? "Esta semana hay " : "Esa semana hubo ") + (x.pesos.length === 1 ? "1 pesada" : x.pesos.length + " pesadas") + "; con 3 o más la media es más fiable.", "sub"));
+  }
+
+  function render(){
+    var d = load(), w = weeks(d);
+    renderHero(w); renderDatos();
+    tSem.textContent = "";
+    var hr = el("tr"); ["Semana","Nº","Media","Cambio","Cintura"].forEach(function(x){ hr.appendChild(el("th", x)); }); tSem.appendChild(hr);
+    if (!w.length){ var r0 = el("tr"), c0 = el("td", "Aún no hay datos."); c0.colSpan = 5; r0.appendChild(c0); tSem.appendChild(r0); }
+    w.forEach(function(x, i){
+      var r = el("tr");
+      r.appendChild(el("td", ddmm(x.inicio))); r.appendChild(el("td", String(x.pesos.length))); r.appendChild(el("td", fmt(x.media) + " kg"));
+      if (i === 0) r.appendChild(el("td", "–"));
+      else r.appendChild(el("td", cambio(x.media, w[i-1].media) || "="));
+      r.appendChild(el("td", x.cintura != null ? fmt(x.cintura) + " cm" : "–"));
+      tSem.appendChild(r);
+    });
+    tDias.textContent = "";
+    var hd = el("tr"); ["Fecha","Peso","Cintura",""].forEach(function(x){ hd.appendChild(el("th", x)); }); tDias.appendChild(hd);
+    d.slice().reverse().forEach(function(e){
+      var r = el("tr");
+      r.appendChild(el("td", ddmm(e.fecha) + "/" + e.fecha.slice(0,4))); r.appendChild(el("td", fmt(e.peso) + " kg"));
+      r.appendChild(el("td", e.cintura != null ? fmt(e.cintura) + " cm" : "–"));
+      var c = el("td"), b = el("button", "Borrar", "btn del"); b.type = "button";
+      b.addEventListener("click", function(){ if (!confirm("¿Borrar la pesada del " + ddmm(e.fecha) + "?")) return; save(load().filter(function(x){ return x.fecha !== e.fecha; })); render(); });
+      c.appendChild(b); r.appendChild(c); tDias.appendChild(r);
+    });
+    chart(d, w);
+  }
+
+  // Gráfico de dos líneas (S2): cada pesada, fina y clara, y la media semanal, gruesa. SVG propio, sin librerías.
+  // Colores comprobados con el validador de la skill dataviz (contraste, croma y daltonismo) sobre fondo blanco.
+  var COL_DIA = "#5b8fd6", COL_MEDIA = "#008574", DSEM = ["dom","lun","mar","mié","jue","vie","sáb"];
+  function chart(d, w){
+    graf.textContent = "";
+    if (!w.length) return;
+    var ws = w.slice(-12), desde = ws[0].inicio;
+    var dd = d.filter(function(e){ return e.fecha >= desde; });
+    if (dd.length < 2){ graf.appendChild(el("p", "El gráfico aparece a partir de la segunda pesada.", "sub")); return; }
+    var mediaDe = {}; ws.forEach(function(x){ mediaDe[x.inicio] = x.media; });
+
+    var ley = el("div", null, "leyenda");
+    [["dia", "Cada pesada"], ["media", "Media de la semana"]].forEach(function(x){ var s = el("span"); s.appendChild(el("i", null, x[0])); s.appendChild(document.createTextNode(x[1])); ley.appendChild(s); });
+    graf.appendChild(ley);
+
+    // Se dibuja al ancho real de la tarjeta para que los textos no encojan en el móvil.
+    // main tiene 16 px de margen por lado y la tarjeta 18 px más 1 px de borde: 70 px en total. graf no sirve
+    // porque la pestaña puede estar oculta (ancho 0) al dibujar.
+    var W = Math.max(250, Math.min(760, (graf.clientWidth || main.clientWidth - 70))), H = W < 480 ? 220 : 260, L = 36, R = 44, T = 14, B = 28, NS = "http://www.w3.org/2000/svg";
+    var f0 = dd[0].fecha, f1 = dd[dd.length-1].fecha;
+    var t0 = parseDate(f0).getTime(), t1 = parseDate(f1).getTime(); if (t1 === t0) t1 = t0 + 864e5;
+    var vals = dd.map(function(e){ return e.peso; }).concat(ws.map(function(x){ return x.media; }));
+    var mn = Math.min.apply(null, vals) - 0.3, mx = Math.max.apply(null, vals) + 0.3, rng = mx - mn;
+    var step = rng <= 2 ? 0.5 : rng <= 5 ? 1 : rng <= 12 ? 2 : 5;
+    var lo = Math.floor(mn / step) * step, hi = Math.ceil(mx / step) * step;
+    function X(s){ return L + (parseDate(s).getTime() - t0) / (t1 - t0) * (W - L - R); }
+    function Y(v){ return T + (hi - v) / (hi - lo) * (H - T - B); }
+    var svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", "100%");
+    svg.setAttribute("role", "img");
+    var ult = ws[ws.length-1];
+    svg.setAttribute("aria-label", "Evolución del peso desde el " + ddmm(f0) + ": " + dd.length + " pesadas; media de la última semana " + fmt(ult.media) + " kg. Los datos están en la tabla de debajo.");
+    function add(tag, attrs, txt){ var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (txt) n.textContent = txt; svg.appendChild(n); return n; }
+
+    // Rejilla y ejes, discretos.
+    for (var v = lo; v <= hi + 1e-9; v += step){
+      add("line", {x1:L, x2:W-R, y1:Y(v), y2:Y(v), stroke:"#e4e0da", "stroke-width":1});
+      add("text", {x:L-6, y:Y(v)+4, "text-anchor":"end"}, step < 1 ? fmt(v) : String(Math.round(v)));
+    }
+    var lunes = [], m = parseDate(monday(f0)); if (iso(m) < f0) m.setDate(m.getDate() + 7);
+    for (; iso(m) <= f1; m.setDate(m.getDate() + 7)) lunes.push(iso(m));
+    if (!lunes.length) lunes = [f0];
+    var cada = Math.ceil(lunes.length / (W < 420 ? 4 : 6));
+    lunes.forEach(function(s, i){ if (i % cada) return; add("text", {x:X(s), y:H-10, "text-anchor":"middle"}, ddmm(s)); });
+
+    // Línea de cada pesada.
+    add("polyline", {points: dd.map(function(e){ return X(e.fecha) + "," + Y(e.peso); }).join(" "), fill:"none", stroke:COL_DIA, "stroke-width":1.5, "stroke-linejoin":"round", "stroke-linecap":"round"});
+    dd.forEach(function(e){ add("circle", {cx:X(e.fecha), cy:Y(e.peso), r:3.5, fill:COL_DIA, stroke:"#fff", "stroke-width":1.5}); });
+
+    // Línea de la media: un punto por semana a mitad de semana (jueves), sin salirse de las fechas con datos.
+    // Con una sola semana, un tramo horizontal entre su primera y su última pesada.
+    function enRango(s){ return s < f0 ? f0 : s > f1 ? f1 : s; }
+    var pts;
+    if (ws.length === 1) pts = [[X(f0), Y(ult.media)], [X(f1), Y(ult.media)]];
+    else pts = ws.map(function(x){ var j = parseDate(x.inicio); j.setDate(j.getDate() + 3); return [X(enRango(iso(j))), Y(x.media)]; });
+    add("polyline", {points: pts.map(function(p){ return p.join(","); }).join(" "), fill:"none", stroke:COL_MEDIA, "stroke-width":3, "stroke-linejoin":"round", "stroke-linecap":"round"});
+    var fin = pts[pts.length-1];
+    add("circle", {cx:fin[0], cy:fin[1], r:4.5, fill:COL_MEDIA, stroke:"#fff", "stroke-width":2});
+    add("text", {x:fin[0]+8, y:fin[1]+4, "class":"fin"}, fmt(ult.media));
+
+    // Al tocar o pasar el ratón: línea vertical y la pesada más cercana con la media de su semana.
+    var cruz = add("line", {y1:T, y2:H-B, stroke:"#9aa3ad", "stroke-width":1, visibility:"hidden"});
+    var caja = el("div"); caja.style.position = "relative"; caja.appendChild(svg);
+    var tip = el("div", null, "tipgraf"); tip.hidden = true; caja.appendChild(tip);
+    function mostrar(ev){
+      var rc = svg.getBoundingClientRect(); if (!rc.width) return;
+      var x = (ev.clientX - rc.left) / rc.width * W, best = dd[0];
+      dd.forEach(function(e){ if (Math.abs(X(e.fecha) - x) < Math.abs(X(best.fecha) - x)) best = e; });
+      var bx = X(best.fecha); cruz.setAttribute("x1", bx); cruz.setAttribute("x2", bx); cruz.setAttribute("visibility", "visible");
+      tip.textContent = "";
+      tip.appendChild(el("b", DSEM[parseDate(best.fecha).getDay()] + " " + ddmm(best.fecha) + ": " + fmt(best.peso) + " kg"));
+      tip.appendChild(el("div", "Media de su semana: " + fmt(mediaDe[monday(best.fecha)]) + " kg"));
+      tip.hidden = false;
+      var px = bx / W * rc.width; tip.style.left = Math.max(0, Math.min(rc.width - tip.offsetWidth, px - tip.offsetWidth / 2)) + "px";
+    }
+    function ocultar(){ tip.hidden = true; cruz.setAttribute("visibility", "hidden"); }
+    svg.addEventListener("pointermove", mostrar); svg.addEventListener("pointerdown", mostrar); svg.addEventListener("pointerleave", function(ev){ if (ev.pointerType === "mouse") ocultar(); });
+    graf.appendChild(caja);
+    if (w.length > ws.length) graf.appendChild(el("p", "El gráfico muestra las últimas 12 semanas con pesadas; la tabla, todas.", "sub"));
+  }
+
+  bCop.addEventListener("click", function(){
+    var d = load(), w = weeks(d), lines = ["Mi registro"];
+    w.forEach(function(x){
+      lines.push(""); lines.push("Semana del " + ddmm(x.inicio) + ": media " + fmt(x.media) + " kg (" + x.pesos.length + (x.pesos.length === 1 ? " pesada)" : " pesadas)") + (x.cintura != null ? ", cintura " + fmt(x.cintura) + " cm" : ""));
+      d.filter(function(e){ return monday(e.fecha) === x.inicio; }).forEach(function(e){ lines.push("  " + ddmm(e.fecha) + ": " + fmt(e.peso) + " kg" + (e.cintura != null ? " · " + fmt(e.cintura) + " cm" : "")); });
+    });
+    var ult = ultimasCargas();
+    if (ult.length){ lines.push(""); lines.push("Cargas (última vez de cada ejercicio)");
+      ult.forEach(function(u){ lines.push("  " + u.nombre + ": " + ddmm(u.fecha) + " · " + fmtKg(u.kg) + " kg × " + u.reps.join(", ") + (u.sube ? " → toca subir" : "")); }); }
+    var txt = lines.join("\n");
+    function fallback(){ ta.hidden = false; ta.value = txt; ta.focus(); ta.select(); }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(txt).then(function(){ ta.hidden = true; bCop.textContent = "✓ Copiado"; setTimeout(function(){ bCop.textContent = "Copiar resumen"; }, 2000); }, fallback);
+    } else fallback();
+  });
+
+  // Descarga: mismo formato de siempre (version 2) para que las copias antiguas y nuevas sigan siendo compatibles (Q2).
+  // El nombre del fichero no lleva el nombre de la persona.
+  function descargar(){
+    var blob = new Blob([JSON.stringify({version:2, peso:load(), cargas:loadC()}, null, 1)], {type:"application/json"});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "mi-plan-copia-" + iso(new Date()) + ".json"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    try { if (store) store.setItem(KEYCOPIA, iso(new Date())); } catch(e) {}
+    renderDatos(); decir("Copia preparada: comprueba que está en tu carpeta de descargas (en el iPhone, en la app Archivos). Si no está, vuelve a pulsar el botón.");
+  }
+  bExp.addEventListener("click", descargar);
+  bConfExp.addEventListener("click", descargar);
+
+  // Recuperar: se mezcla con lo que ya hay; si una fecha (o fecha y día de entreno) está en los dos con valores
+  // distintos, manda la copia y se dice cuántos se han sustituido. Las dos claves se escriben juntas: si falla una,
+  // se deja todo como estaba.
+  fImp.addEventListener("change", function(ev){
+    var f = ev.target.files[0]; if (!f) return;
+    if (!store){ decir("Este navegador no deja guardar datos: no se puede recuperar la copia.", true); ev.target.value = ""; return; }
+    var rd = new FileReader();
+    rd.onload = function(){
+      ev.target.value = "";
+      var inc, incC = [];
+      try {
+        var raw = JSON.parse(rd.result);
+        if (Array.isArray(raw)) inc = raw;
+        else if (raw && Array.isArray(raw.peso)) { inc = raw.peso; incC = Array.isArray(raw.cargas) ? raw.cargas : []; }
+        else throw 0;
+      } catch(e){ decir("Ese fichero no es una copia válida.", true); return; }
+      var tot = inc.length + incC.length;
+      inc = inc.filter(valid); incC = incC.filter(validC);
+      var fuera = tot - inc.length - incC.length, cambian = 0;
+      function mezclar(actual, nuevos, clave){
+        var m = {}; actual.forEach(function(x){ m[clave(x)] = x; });
+        nuevos.forEach(function(x){ var k = clave(x); if (m[k] && JSON.stringify(m[k]) !== JSON.stringify(x)) cambian++; m[k] = x; });
+        return Object.keys(m).sort().map(function(k){ return m[k]; });
+      }
+      var nP = mezclar(load(), inc, function(e){ return e.fecha; });
+      var nC = mezclar(loadC(), incC, function(x){ return x.fecha + "|" + x.dia; });
+      var antesP = store.getItem(KEY), antesC = store.getItem(KEYC);
+      try { save(nP); saveC(nC); }
+      catch(e){
+        try { [[KEY, antesP], [KEYC, antesC]].forEach(function(p){ if (p[1] == null) store.removeItem(p[0]); else store.setItem(p[0], p[1]); }); } catch(e2) {}
+        decir("No se ha podido guardar la copia en este navegador (puede que no quede espacio). Tus datos siguen como estaban.", true); return;
+      }
+      render(); renderC();
+      decir("Copia recuperada: " + inc.length + " pesadas y " + incC.length + " entrenos." +
+        (cambian ? " " + cambian + (cambian === 1 ? " registro ya existía con otros valores y se ha sustituido" : " registros ya existían con otros valores y se han sustituido") + " por los de la copia." : "") +
+        (fuera ? " " + fuera + (fuera === 1 ? " registro no se ha podido leer" : " registros no se han podido leer") + " (datos incompletos o ejercicios que ya no están en el plan): coméntaselo a tu entrenador." : ""), fuera > 0 || cambian > 0);
+    };
+    rd.readAsText(f);
+  });
+
+  // Borrar todo: confirmación en dos pasos dentro de la página. Solo borra las claves de este plan.
+  function textoConf(){
+    var np = load().length, nc = loadC().length;
+    confTxt.textContent = "Se borrarán de este navegador " + np + (np === 1 ? " pesada" : " pesadas") + " y " + nc + (nc === 1 ? " entreno" : " entrenos") + ", además del nombre guardado. No se puede deshacer: si no tienes copia, descárgala antes.";
+  }
+  bBor.addEventListener("click", function(){ textoConf(); conf.hidden = false; bBor.hidden = true; decir(""); });
+  bConfNo.addEventListener("click", function(){ conf.hidden = true; bBor.hidden = false; });
+  bConfSi.addEventListener("click", function(){
+    try { [KEY, KEYC, claveNombre, KEYCOPIA].forEach(function(k){ store.removeItem(k); }); }
+    catch(e){ decir("No se han podido borrar los datos.", true); return; }
+    // El nombre también: se quita de la cabecera y del enlace (#Nombre) para que no se vuelva a guardar al recargar.
+    nombre = null; document.title = P.titulo; head.querySelector("h1").textContent = P.titulo;
+    if (mt) mt.setAttribute("content", P.titulo);
+    try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch(e) {}
+    conf.hidden = true; bBor.hidden = false; render(); renderC(); decir("Datos borrados de este navegador.");
+  });
+
+  var anchoAnt = main.clientWidth, tRes = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(tRes);
+    tRes = setTimeout(function(){ if (main.clientWidth !== anchoAnt){ anchoAnt = main.clientWidth; var d = load(); chart(d, weeks(d)); } }, 200);
+  });
+
+  render();
+  renderC();
+})();

@@ -1,0 +1,47 @@
+# Mi plan
+
+Páginas estáticas de planes de entrenamiento y nutrición, publicadas con GitHub Pages en
+`https://zunay88.github.io/plan-entreno/<alias>/`.
+
+**Repositorio público:** aquí solo va el plan (rutina, dieta, consejos). Nunca nombres reales, pesos, medidas ni
+datos de salud. Lo que cada persona apunta (peso, cargas) se guarda solo en el navegador de su móvil.
+Tampoco van los macros en g/kg (ni notas del tipo «sobre ~N kg»): junto a los gramos, dividir uno entre otro da el
+peso corporal. En `datos.js`, cada macro es `[nombre, gramos, kcal, % de la barra, color]`; el g/kg se queda en el
+expediente privado.
+
+## Estructura
+- `comun/plan.js` y `comun/plan.css`: la página, igual para todos. Un arreglo aquí llega a todos los planes.
+- `<alias>/datos.js`: el plan de cada persona (`window.PLAN`).
+- `<alias>/index.html`: cáscara que carga los dos anteriores; es igual en todas las carpetas.
+- `ejemplo/`: un plan con **datos inventados**, para probar la plantilla y como punto de partida de un alta nueva.
+- `index.html` de la raíz: redirige a `g/`, porque fue el primer enlace que se repartió.
+
+## Nombre de cada persona
+El nombre no se escribe en ningún fichero. Va en el enlace que se le manda, detrás de `#`:
+`https://zunay88.github.io/plan-entreno/<alias>/#<Nombre>`. Lo que sigue a `#` no llega al servidor; la página
+muestra «Plan de <Nombre>» y lo guarda en el navegador. Sin `#`, muestra el título de `datos.js`.
+
+## Añadir una persona
+1. Copiar la carpeta `ejemplo/` con un alias nuevo, corto y sin nombre real (no copiar la de otra persona).
+2. En `<alias>/datos.js`, cambiar **`claves`** a `plan-<alias>-registro-v1` y `plan-<alias>-cargas-v1`. Todas las
+   páginas comparten el mismo dominio: si dos personas usan las mismas claves en un mismo móvil, sus registros se
+   mezclan.
+3. Rellenar el resto de `datos.js` con su plan y subir los cambios. Los campos de cada ejercicio están explicados al
+   principio de `ejemplo/datos.js`; `inc` (kg que se suben cuando toca) es opcional.
+
+## Cambiar un plan
+Editar `<alias>/datos.js` y subirlo. Los registros no se pierden mientras no cambien sus `claves`.
+Los `id` de los ejercicios enlazan el historial de cargas: conservarlos si el ejercicio sigue siendo el mismo.
+
+## Lo que ve cada persona
+- **Peso:** la media de la semana como cifra principal (con aviso si hay menos de 3 pesadas), un gráfico con cada
+  pesada y la media semanal (últimas 12 semanas), la tabla de medias y el resumen para WhatsApp.
+- **Tus datos (pestaña Peso):** descargar copia (JSON `version: 2`, sin nombre en el fichero), recuperarla (se mezcla
+  con lo que haya y avisa de lo que no se puede leer) y borrar todo lo de ese plan, con confirmación en la página.
+  Recordar en cada revisión que descarguen una copia: el navegador no guarda copia de seguridad.
+- **Cargas:** lo que hizo la última vez bajo cada serie y qué toca hoy según la doble progresión.
+- Cambiar el formato de la copia o de las claves obliga a migrar los datos guardados: no hacerlo sin una migración.
+
+## Probar cambios
+Servir la carpeta en local (`python -m http.server 8765 --bind 127.0.0.1`) y abrir
+`http://127.0.0.1:8765/ejemplo/`. Para tener datos, usar «Recuperar copia» con un fichero de datos inventados.

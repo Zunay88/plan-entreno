@@ -41,9 +41,10 @@ window.CATALOGO = {
     m13628: { n: "Filetes de caballa en aceite de oliva (lata)", g: "prot", f: "aveces", i: "lata", ud: ["lata", "latas", 85], p: [202, 23.5, 0.3, 11], est: "escurrido", fu: "etiqueta", nota: "Pescado azul: buena fuente de omega-3. Una lata escurrida: 172 kcal y 20 g de proteína." },
     m12794: { n: "Filetes de caballa en aceite de oliva, sal reducida (lata)", g: "prot", f: "aveces", i: "lata", ud: ["lata", "latas", 85], p: [202, 23.5, 0.3, 11], est: "escurrido", fu: "etiqueta", nota: "Igual que la normal, con menos sal." },
     m18210: { n: "Sardinillas en aceite de oliva (lata)", g: "prot", f: "aveces", i: "lata", ud: ["lata", "latas", 65], p: [212, 18.5, 0, 15], est: "escurrido", fu: "etiqueta", nota: "Pescado azul. Una lata escurrida: 138 kcal y 12 g de proteína." },
-    m18214: { n: "Sardinillas en aceite de oliva, sal reducida (lata)", g: "prot", f: "aveces", i: "lata", ud: ["lata", "latas", 65], p: null, est: "escurrido", fu: "etiqueta", nota: "Parecidas a las normales, con menos sal. Valores escurridos pendientes." },
+    m18214: { n: "Sardinillas en aceite de oliva, sal reducida (lata)", g: "prot", f: "aveces", i: "lata", ud: ["lata", "latas", 65], p: [212, 21.5, 0, 14], est: "escurrido", fu: "etiqueta", nota: "Parecidas a las normales, con algo más de proteína y menos sal (0,57 g por lata escurrida)." },
     m18225: { n: "Sardinas en aceite de oliva (lata)", g: "prot", f: "aveces", i: "lata", ud: ["lata", "latas", 117], p: [289, 20, 0.7, 23], est: "con su aceite", fu: "etiqueta", nota: "Valores con el aceite de la lata: escurridas (84 g) tienen bastante menos grasa." },
     m18436: { n: "Filetes de sardina ahumada", g: "prot", f: "ocasional", i: "pez", ud: ["bandeja", "bandejas", 65], p: [267, 23, 0.9, 19], est: "escurrido", fu: "etiqueta", nota: "Ahumado con 3,8 g de sal por 100 g escurridos." },
+    hsn_evowhey: { n: "Proteína whey (HSN Evowhey)", g: "prot", f: "aveces", i: "cuchara", ud: ["cacito (dosificador de 70 ml)", "cacitos", 30], p: [359, 76, 7, 3.2], est: "en polvo", fu: "etiqueta", nota: "Comprada en HSN, no en Mercadona. Un cacito: 108 kcal y unos 22 g de proteína (la marca la calcula sobre materia seca y varía algo según el sabor). Es una comodidad, no una obligación: cuenta como comida." },
     m5710:  { n: "Pechuga de pavo 92% en lonchas", g: "prot", f: "ocasional", i: "loncha", ud: ["loncha", "lonchas", 20], p: [89, 19.5, 1, 1.3], est: "tal cual", fu: "etiqueta", nota: "Carne procesada con 1,9 g de sal por 100 g. Peso de la loncha aproximado." },
 
     // Legumbres
@@ -96,14 +97,14 @@ window.CATALOGO = {
     m61283: { n: "Judía verde plana (congelada)", g: "verd", f: "diario", i: "plato", ud: ["plato", "platos", 200], p: [31, 1.9, 4.2, 0.2], est: "tal cual", fu: "etiqueta" },
     m16313: { n: "Judías verdes planas (tarro)", g: "verd", f: "diario", i: "tarrina", ud: ["tarro", "tarros", 360], p: [17, 0.9, 3, 0], est: "escurrido", fu: "etiqueta" },
     m69423: { n: "Salteado de pimientos y cebolla", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 400], p: [37, 1, 6.9, 0.2], est: "tal cual", fu: "etiqueta" },
-    m69463: { n: "Salteado de verduras para microondas", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 400], p: null, est: "tal cual", fu: "etiqueta", nota: "Unas 37 kcal por 100 g; el resto de la etiqueta, pendiente." },
+    m69463: { n: "Salteado de verduras para microondas", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 400], p: [37, 1.2, 6.6, 0.2], est: "tal cual", fu: "etiqueta", nota: "Calabacín, cebolla, pimiento, zanahoria y brócoli: 3–4 min en el microondas." },
     m69937: { n: "Tomate de ensalada", g: "verd", f: "diario", i: "pieza", ud: ["tomate", "tomates", 200], p: [20, 0.9, 3.5, 0.2], est: "tal cual", fu: "tablas" },
     m69990: { n: "Tomates cherry", g: "verd", f: "diario", i: "punado", ud: ["puñado", "puñados", 100], p: [20, 0.9, 3.5, 0.2], est: "tal cual", fu: "tablas", nota: "Unos 8–10 tomatitos." },
     m69669: { n: "Zanahorias", g: "verd", f: "diario", i: "pieza", ud: ["zanahoria", "zanahorias", 80], p: [37, 0.9, 7.5, 0.2], est: "pelada", fu: "tablas" },
     m69697: { n: "Ensalada de canónigos y rúcula", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 100], p: [26, 2.1, 2.4, 0.6], est: "tal cual", fu: "etiqueta" },
-    m69757: { n: "Ensalada de brotes tiernos", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 100], p: null, est: "tal cual", fu: "etiqueta", nota: "Verdura de hoja: muy pocas calorías. Etiqueta pendiente de leer." },
-    m69719: { n: "Canónigos", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 125], p: null, est: "tal cual", fu: "etiqueta", nota: "Verdura de hoja: muy pocas calorías. Etiqueta pendiente de leer." },
-    m69753: { n: "Rúcula", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 50], p: null, est: "tal cual", fu: "etiqueta", nota: "Verdura de hoja: muy pocas calorías. Etiqueta pendiente de leer." },
+    m69757: { n: "Ensalada de brotes tiernos", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 100], p: [27, 2.6, 1.2, 0.9], est: "tal cual", fu: "etiqueta", nota: "Verdura de hoja: muy pocas calorías." },
+    m69719: { n: "Canónigos", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 125], p: [14, 1.8, 0.7, 0.4], est: "tal cual", fu: "etiqueta", nota: "Verdura de hoja: muy pocas calorías." },
+    m69753: { n: "Rúcula", g: "verd", f: "diario", i: "bolsa", ud: ["bolsa", "bolsas", 50], p: [22, 2.7, 0.4, 0.7], est: "tal cual", fu: "etiqueta", nota: "Verdura de hoja: muy pocas calorías." },
 
     // Fruta
     m3824:  { n: "Banana", g: "fruta", f: "diario", i: "pieza", ud: ["banana", "bananas", 120], p: [94, 1.2, 20, 0.3], est: "pelada", fu: "tablas", nota: "Una pieza de unos 180 g deja unos 120 g sin piel." },

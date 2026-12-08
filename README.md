@@ -50,6 +50,9 @@ al plan con el mismo `id`.
 - **Comida › Sin pesar:** el día tipo en unidades (`comida.sinPesar` en `datos.js`, explicado en `ejemplo/datos.js`),
   con gramos y calorías calculados con el catálogo, más cuánto es cada unidad y las medidas caseras de la AESAN.
   Comprobar que el total del día cuadra con `comida.total` antes de subirlo.
+- **Comida › menú por días (opcional):** con `comida.semana` en `datos.js` (explicado en `ejemplo/datos.js`) sale
+  una fila de días que se abre en el de hoy y cambia «Con báscula» y «Sin pesar». Los días sin menú propio muestran
+  el día tipo. Comprobar que cada día cuadra con `comida.total`.
 - **Comida › Intercambios:** frecuencias, «cambios que suman» y productos que conviene añadir. Nunca «prohibido».
 - Cambiar el formato de la copia o de las claves obliga a migrar los datos guardados: no hacerlo sin una migración.
 

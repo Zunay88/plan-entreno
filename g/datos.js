@@ -1,5 +1,9 @@
 /* Datos del plan de esta persona. Solo el plan: nunca peso, medidas ni datos de salud.
    Los textos admiten <b> y <small>. Los registros que apunta la persona se guardan en su navegador. */
+// El batido postentreno es el mismo cada día del menú semanal (comida.semana).
+var batidoBascula = ["Al terminar de entrenar · Batido", "~370 kcal", "1 cacito de whey (30 g) · 1 plátano (120 g) · 200 ml de kéfir o de leche semidesnatada · la creatina"];
+var batidoUnidades = { comida: "Batido", hora: "Al terminar de entrenar", items: [[1, "hsn_evowhey"], [1, "m3824"], [1, "m20029"]],
+  nota: "Con la creatina. Si prefieres leche, 200 ml de semidesnatada en lugar del kéfir: casi lo mismo." };
 window.PLAN = {
   // Nombres con los que se guardan sus registros en el navegador. No cambiarlos: se perderían los datos.
   claves: {peso: "plan-registro-v1", cargas: "plan-cargas-v1"},
@@ -88,6 +92,76 @@ window.PLAN = {
       { comida: "Cena", hora: "21:30", items: [[1, "m13628"], [2, "m69166"], [1, "m61261"], [1, "aove"], [0.5, "m51071"]],
         nota: "Las patatas, en dados en la freidora de aire (unos 20 min), con la cucharada de aceite. Pescado azul (caballa, sardinillas o salmón) <b>al menos 3 cenas por semana</b>: ponle días fijos, por ejemplo lunes, miércoles y viernes, para no depender de acordarte. Los demás días, 1 filete de merluza y 1 cucharada más de aceite. De postre, la media tarrina de queso batido." }
     ],
+    // Menú de lunes a viernes (fila de días en Comida; se abre en el de hoy). Sábado y domingo: el día tipo de arriba.
+    // comidas: como «comidas» (con báscula, en crudo); sinPesar: como «sinPesar». Cada día, ~1.720-1.840 kcal y
+    // ~125-145 g de proteína con el batido; el viernes, más bajo para dejar sitio al alcohol.
+    semana: {
+      lun: {
+        comidas: [
+          ["15:15 · Comida", "~710 kcal", "90 g de macarrones integrales (en seco) · 2 latas de atún al natural · 4 cucharadas de tomate triturado · 2 cucharadas de aceite de oliva (18 g) · 50 g de brotes tiernos · 2 mandarinas"],
+          batidoBascula,
+          ["21:30 · Cena", "~690 kcal", "1 lata de caballa en aceite, escurrida (85 g) · 300 g de batata pelada · 200 g de judía verde · 1 cucharada de aceite (9 g) · 250 g de queso fresco batido 0 %"]],
+        nota: "Pescado azul. La batata, en dados en la freidora de aire (unos 20 min a 200 °C).",
+        sinPesar: [
+          { comida: "Comida", hora: "15:15", items: [[1.25, "m35777"], [2, "m18018"], [4, "m16043"], [2, "aove"], [0.5, "m69757"], [2, "m3238"]],
+            nota: "Macarrones con atún y tomate: cuece la pasta y mézclalo todo en la sartén. Los brotes, en ensalada." },
+          batidoUnidades,
+          { comida: "Cena", hora: "21:30", items: [[1, "m13628"], [1, "m69239"], [1, "m61283"], [1, "aove"], [0.5, "m51071"]],
+            nota: "Pescado azul. La batata, en dados en la freidora de aire (unos 20 min)." }]
+      },
+      mar: {
+        comidas: [
+          ["15:15 · Comida", "~710 kcal", "200 g de lenteja cocida de bote, lavada (½ tarro) · 100 g de pechuga de pollo · 200 g de pimiento y cebolla · 1½ cucharadas de aceite (14 g) · 68 g de pan de espelta (2 rebanadas) · 1 naranja"],
+          batidoBascula,
+          ["21:30 · Cena", "~720 kcal", "Tortilla de 2 huevos y 4 claras (130 ml) con 200 g de espinacas · 350 g de patata · 1 tomate · 1 cucharada de aceite (9 g) · 1 postre lácteo natural +Proteínas"]],
+        nota: "Las lentejas, en la cazuela con el pollo en dados y el pimiento: 15 min. Las patatas, en la freidora de aire.",
+        sinPesar: [
+          { comida: "Comida", hora: "15:15", items: [[0.5, "m26030"], [1, "m2787"], [0.5, "m69423"], [1.5, "aove"], [2, "m14961"], [1, "m3485"]],
+            nota: "Lentejas en la cazuela con el pollo en dados y el pimiento y la cebolla: 15 min." },
+          batidoUnidades,
+          { comida: "Cena", hora: "21:30", items: [[2, "m30167"], [4, "m31312"], [1, "m35781"], [2, "m69166"], [1, "m69937"], [1, "aove"], [1, "m20908"]],
+            nota: "Tortilla de espinacas a la sartén. Las patatas, en dados en la freidora de aire." }]
+      },
+      mie: {
+        comidas: [
+          ["15:15 · Comida", "~730 kcal", "200 g de pechuga de pavo · 1 bolsita de arroz de microondas (167 g cocido; o 60 g en crudo) · 200 g de brócoli · 2 cucharadas de aceite (18 g) · 1 manzana"],
+          batidoBascula,
+          ["21:30 · Cena", "~675 kcal", "2 latas de sardinillas, escurridas (130 g) · 68 g de pan de espelta tostado (2 rebanadas) · 1 tomate · 50 g de canónigos y rúcula · 125 g de queso de Burgos 0 % · 1 pera"]],
+        nota: "Pescado azul: las sardinillas, sobre el pan tostado con tomate. Las sardinillas ya traen su aceite: no hace falta añadir.",
+        sinPesar: [
+          { comida: "Comida", hora: "15:15", items: [[2, "m2794"], [1, "m61302"], [1, "m61261"], [2, "aove"], [1, "m3028"]],
+            nota: "Pavo a la plancha con el arroz y el brócoli de microondas: 15 min." },
+          batidoUnidades,
+          { comida: "Cena", hora: "21:30", items: [[2, "m18214"], [2, "m14961"], [1, "m69937"], [0.5, "m69697"], [2, "m52409"], [1, "m3119"]],
+            nota: "Pescado azul: tostadas con tomate y sardinillas, y ensalada con el Burgos en dados." }]
+      },
+      jue: {
+        comidas: [
+          ["15:15 · Comida", "~700 kcal", "2 tortillas de trigo integrales · 150 g de relleno de fajitas · 100 g de pechuga de pollo · 100 g de pimiento y cebolla · 1 cucharada de aceite (9 g) · 125 g de yogur griego ligero · 2 mandarinas"],
+          batidoBascula,
+          ["21:30 · Cena", "~765 kcal", "180 g de merluza · 350 g de patata · 200 g de judía verde · 2 cucharadas de aceite (18 g) · 250 g de queso fresco batido 0 %"]],
+        nota: "Fajitas: todo a la sartén y a la tortilla. La merluza, a la sartén o en la freidora de aire (10-12 min).",
+        sinPesar: [
+          { comida: "Comida", hora: "15:15", items: [[2, "m80942"], [0.5, "m86820"], [1, "m2787"], [0.25, "m69423"], [1, "aove"], [1, "m21358"], [2, "m3238"]],
+            nota: "Fajitas: el relleno, el pollo en tiras y el pimiento a la sartén, y a la tortilla." },
+          batidoUnidades,
+          { comida: "Cena", hora: "21:30", items: [[1.5, "m62228"], [2, "m69166"], [1, "m61283"], [2, "aove"], [0.5, "m51071"]],
+            nota: "La merluza, a la sartén o en la freidora de aire (10-12 min). Las patatas, también en la freidora." }]
+      },
+      vie: {
+        comidas: [
+          ["15:15 · Comida", "~750 kcal", "200 g de garbanzo cocido de bote, lavado (½ tarro) · 2 huevos y 3 claras (100 ml) · 200 g de espinacas · 1 cucharada de aceite (9 g) · 68 g de pan de espelta (2 rebanadas) · ½ mango"],
+          batidoBascula,
+          ["21:30 · Cena", "~600 kcal", "125 g de salmón fresco (o 1 lata de caballa y 1 cucharada más de aceite) · 175 g de patata (la mitad de lo normal: noche de copas) · 200 g de brócoli · ½ cucharada de aceite (5 g) · 250 g de queso fresco batido 0 %"]],
+        nota: "Pescado azul. La cena lleva menos patata para dejar sitio a unas 2 consumiciones.",
+        sinPesar: [
+          { comida: "Comida", hora: "15:15", items: [[0.5, "m26029"], [2, "m30167"], [3, "m31312"], [1, "m35781"], [1, "aove"], [2, "m14961"], [0.5, "m3050"]],
+            nota: "Garbanzos salteados con las espinacas y el huevo revuelto: 10 min en la sartén." },
+          batidoUnidades,
+          { comida: "Cena", hora: "21:30", items: [[1, "m13628"], [1, "m69166"], [1, "m61261"], [1.5, "aove"], [0.5, "m51071"]],
+            nota: "Pescado azul: caballa, o 125 g de salmón fresco a la plancha con solo ½ cucharada de aceite. La mitad de patata de lo normal: noche de copas." }]
+      }
+    },
     equivalencias: [
       ["Proteína (~25 g)", "p", ["110 g de pollo o pavo crudo = 120 g de ternera magra = 150 g de merluza o bacalao",
         "= 2 latas de atún al natural = 250 g de skyr = 300 g de queso fresco batido 0 % = 1 cazo de whey",
@@ -96,14 +170,6 @@ window.PLAN = {
         "= 65 g de copos de avena = 250 g de legumbre de bote (aporta además ~20 g de proteína) = 2 piezas de fruta"]],
       ["Grasa (~10 g)", "g", ["10 g de aceite de oliva (1 cucharada) = 70 g de aguacate = 15-20 g de frutos secos"]]],
     bloques: [
-      {titulo: "Menú de lunes a viernes",
-       texto: "Cinco días distintos con las mismas cuentas que tu día tipo: unas <b>1.750-1.850 kcal</b> y <b>125-145 g de proteína</b> cada día, contando el <b>batido con la creatina al terminar de entrenar</b> (también los días de CrossFit). Pesos en crudo. Puedes cambiar los días de orden o repetir el que más te guste; el fin de semana, tu día tipo.",
-       lista: [
-        "<b>Lunes · Torso A</b><br>Comida (~710 kcal): 1¼ plato de macarrones integrales (unos 90 g en seco) con 2 latas de atún al natural, 4 cucharadas de tomate triturado y 2 cucharadas de aceite · ½ bolsa de brotes tiernos · 2 mandarinas.<br>Cena (~690 kcal), pescado azul: 1 lata de caballa en aceite, escurrida · 1 batata (unos 300 g pelada) en dados en la freidora de aire · 1 plato de judía verde · 1 cucharada de aceite · ½ tarrina de queso fresco batido 0 %.",
-        "<b>Martes · CrossFit</b><br>Comida (~710 kcal): ½ tarro de lentejas lavadas, en la cazuela con 1 filete de pollo en dados, ½ bolsa de pimiento y cebolla y 1½ cucharadas de aceite · 2 rebanadas de pan de espelta · 1 naranja.<br>Cena (~720 kcal): tortilla de 2 huevos y 4 claras con 1 plato de espinacas · 2 patatas en la freidora de aire · 1 tomate en ensalada · 1 cucharada de aceite · 1 postre lácteo natural +Proteínas.",
-        "<b>Miércoles · Pierna A</b><br>Comida (~730 kcal): 2 filetes de pavo a la plancha · 1 bolsita de arroz de microondas · 1 plato de brócoli · 2 cucharadas de aceite · 1 manzana.<br>Cena (~675 kcal), pescado azul: 2 latas de sardinillas (sal reducida) sobre 2 rebanadas de pan de espelta tostado con tomate · ensalada de 1 tomate y ½ bolsa de canónigos y rúcula · 2 tarrinitas de queso de Burgos 0 % · 1 pera.",
-        "<b>Jueves · CrossFit</b><br>Comida (~700 kcal): fajitas con 2 tortillas integrales, ½ bolsa de relleno de fajitas, 1 filete de pollo en tiras y ¼ bolsa de pimiento y cebolla, a la sartén con 1 cucharada de aceite · 125 g de yogur griego ligero · 2 mandarinas.<br>Cena (~765 kcal): 1½ filetes de merluza (unos 180 g) a la sartén o en la freidora de aire · 2 patatas en la freidora de aire · 1 plato de judía verde · 2 cucharadas de aceite · ½ tarrina de queso fresco batido 0 %.",
-        "<b>Viernes · Torso B</b><br>Comida (~750 kcal): ½ tarro de garbanzos lavados, salteados con 1 plato de espinacas, 2 huevos y 3 claras revueltos y 1 cucharada de aceite · 2 rebanadas de pan de espelta · ½ mango.<br>Cena (~600 kcal), pescado azul: 125 g de salmón fresco a la plancha o en la freidora de aire (o 1 lata de caballa) · 1 patata, la mitad de lo normal, porque es noche de copas · 1 plato de brócoli · ½ cucharada de aceite · ½ tarrina de queso fresco batido 0 %."]},
       {titulo: "Cocina rápida (menos de 30 min)", lista: [
         "Freidora de aire: patata o batata en dados (unos 20 min a 200 °C) y pollo o pescado (10-12 min), con el aceite medido con la cuchara. Pesa siempre en crudo: al hacerse pierden agua.",
         "Legumbre de bote lavada + atún o huevo + verdura: plato hecho en 5 min.",

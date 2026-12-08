@@ -73,6 +73,11 @@ window.PLAN = {
       { comida: "Merienda", hora: "17:30", items: [[1, "m20908"], [2, "m14301"], [1, "m86483"]] },
       { comida: "Cena", hora: "21:00", items: [[0.75, "m26029"], [2, "m30167"], [1, "m69937"], [1, "aove"], [2, "m14961"]], nota: "Ejemplo de nota: los garbanzos y los huevos se pueden saltear juntos en la sartén." }
     ],
+    // OPCIONAL: menú por días. Con «semana», la pestaña Comida muestra una fila de días (Lun… Dom), se abre en el de
+    // hoy y cambia «Con báscula» y «Sin pesar»; los intercambios no cambian. Claves: lun, mar, mie, jue, vie, sab, dom.
+    // Cada día: comidas (como «comidas»), sinPesar (como «sinPesar») y nota (opcional). Un día que falta, o un
+    // apartado que falta, muestra el día tipo. La etiqueta de cada botón sale de resumen.semana. Ejemplo:
+    // semana: { lun: { comidas: [["Comida", "14:00", "…"]], sinPesar: [{ comida: "Comida", items: [[1, "m61302"]] }], nota: "…" } },
     equivalencias: [
       ["Hidratos", "c", ["90 g de arroz = 90 g de pasta = 350 g de patata = 120 g de pan"]],
       ["Proteína", "p", ["150 g de pollo = 150 g de pavo = 180 g de merluza = 4 claras + 1 huevo"]],

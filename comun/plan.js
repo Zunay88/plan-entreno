@@ -103,6 +103,36 @@
   // contar y los intercambios. Sin él (index.html antiguo), se ve como siempre.
   var K = window.CATALOGO && window.CATALOGO.productos ? window.CATALOGO : null;
   var cajasComida = null;
+  // Menú por días (opcional, comida.semana en datos.js): fila de días encima; se abre en el de hoy. Un día sin menú
+  // propio muestra el día tipo. Cambia «Con báscula» y «Sin pesar»; los intercambios valen para todos los días.
+  var SEMDIAS = [["lun","Lun","Lunes"],["mar","Mar","Martes"],["mie","Mié","Miércoles"],["jue","Jue","Jueves"],["vie","Vie","Viernes"],["sab","Sáb","Sábado"],["dom","Dom","Domingo"]];
+  var SEM = P.comida.semana || null, hoyIdx = (new Date().getDay() + 6) % 7, diaSel = SEM ? hoyIdx : null;
+  var selDias = null, alCambiarDia = [];
+  function etiquetaDia(i){
+    var r = ((P.resumen && P.resumen.semana) || []).filter(function(x){ return x[0] === SEMDIAS[i][1]; })[0];
+    return r && r[1] ? r[1] : "";
+  }
+  function menuDia(){ return SEM && Object.prototype.hasOwnProperty.call(SEM, SEMDIAS[diaSel][0]) ? SEM[SEMDIAS[diaSel][0]] : null; }
+  function tituloDia(propio){
+    var sub = etiquetaDia(diaSel);
+    return SEMDIAS[diaSel][2] + (sub ? " · " + sub : "") + (diaSel === hoyIdx ? " (hoy)" : "") + (propio ? "" : ": tu día tipo");
+  }
+  if (SEM) (function(){
+    selDias = el("div", null, "semcomida"); selDias.setAttribute("role", "group"); selDias.setAttribute("aria-label", "Día de la semana");
+    SEMDIAS.forEach(function(x, i){
+      var b = el("button", x[1]); b.type = "button"; b.dataset.i = i; b.setAttribute("aria-pressed", i === diaSel ? "true" : "false");
+      if (i === hoyIdx) { b.classList.add("hoy"); b.title = "Hoy"; }
+      var sub = etiquetaDia(i); if (sub) b.appendChild(el("small", sub));
+      selDias.appendChild(b);
+    });
+    selDias.addEventListener("click", function(ev){
+      var b = ev.target.closest("button"); if (!b) return;
+      diaSel = +b.dataset.i;
+      selDias.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      alCambiarDia.forEach(function(f){ f(); });
+    });
+    secciones.comida.appendChild(selDias);
+  })();
   if (K) (function(){
     var s = secciones.comida, botones = el("div", null, "tabs2 sub"); s.appendChild(botones);
     cajasComida = {};
@@ -113,6 +143,7 @@
     botones.addEventListener("click", function(ev){
       var b = ev.target.closest("button"); if (!b) return;
       botones.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); cajasComida[x.dataset.caja].hidden = x !== b; });
+      if (selDias) selDias.hidden = b.dataset.caja === "cambios";
     });
   })();
   (function(){
@@ -126,14 +157,21 @@
     c1.appendChild(tabla(["Macro","Gramos","kcal"], filas, true));
     if (C.notaMacros) c1.appendChild(h("p", C.notaMacros));
     s.appendChild(c1);
-    var c2 = card("Día tipo");
-    if (C.pesos) c2.appendChild(h("p", C.pesos, "note"));
-    C.comidas.forEach(function(m){
-      var d = el("div", null, "meal"), cab = el("div", null, "cab");
-      cab.appendChild(el("span", m[0])); cab.lastChild.style.cssText = "color:inherit;font-weight:700;white-space:normal"; cab.appendChild(el("span", m[1]));
-      d.appendChild(cab); d.appendChild(h("div", m[2])); c2.appendChild(d);
-    });
-    if (C.tipComida) c2.appendChild(h("p", C.tipComida, "tip"));
+    var c2 = card();
+    function pintarDia(){
+      var md = menuDia(), propio = !!(md && md.comidas);
+      c2.textContent = "";
+      c2.appendChild(el("h2", SEM ? tituloDia(propio) : "Día tipo"));
+      if (C.pesos) c2.appendChild(h("p", C.pesos, "note"));
+      (propio ? md.comidas : C.comidas).forEach(function(m){
+        var d = el("div", null, "meal"), cab = el("div", null, "cab");
+        cab.appendChild(el("span", m[0])); cab.lastChild.style.cssText = "color:inherit;font-weight:700;white-space:normal"; cab.appendChild(el("span", m[1]));
+        d.appendChild(cab); d.appendChild(h("div", m[2])); c2.appendChild(d);
+      });
+      if (md && md.nota) c2.appendChild(h("p", md.nota, "tip"));
+      if (C.tipComida) c2.appendChild(h("p", C.tipComida, "tip"));
+    }
+    pintarDia(); alCambiarDia.push(pintarDia);
     s.appendChild(c2);
     var c3 = card("Cambia alimentos sin descuadrar");
     c3.appendChild(h("p", "Cambia cualquier alimento por otro del <b>mismo grupo</b> y en la cantidad indicada."));
@@ -211,33 +249,39 @@
     }
 
     // --- Sin pesar ---
-    var box = cajasComida.sinpesar, SP = P.comida.sinPesar;
-    if (SP && SP.length){
-      var tot = { kcal: 0, prot: 0, falta: false }, tomas = [];
-      SP.forEach(function(m){
-        var c = el("div", null, "card toma"), cab = el("div", null, "cab");
-        cab.appendChild(el("h2", m.comida)); if (m.hora) cab.appendChild(el("span", m.hora, "hora"));
-        c.appendChild(cab);
-        var k = 0, pr = 0, falta = false;
-        (m.items || []).forEach(function(it){
-          var l = linea(it[0], it[1], false); c.appendChild(l.el);
-          if (l.kcal == null) falta = true; else { k += l.kcal; pr += l.prot; }
+    var box = cajasComida.sinpesar, cajaSP = el("div"); box.appendChild(cajaSP);
+    function pintarSinPesar(){
+      cajaSP.textContent = "";
+      var md = menuDia(), propio = !!(md && md.sinPesar && md.sinPesar.length), SP = propio ? md.sinPesar : P.comida.sinPesar;
+      var tituloSP = SEM ? tituloDia(propio) : "Tu día contando unidades";
+      if (SP && SP.length){
+        var tot = { kcal: 0, prot: 0, falta: false }, tomas = [];
+        SP.forEach(function(m){
+          var c = el("div", null, "card toma"), cab = el("div", null, "cab");
+          cab.appendChild(el("h2", m.comida)); if (m.hora) cab.appendChild(el("span", m.hora, "hora"));
+          c.appendChild(cab);
+          var k = 0, pr = 0, falta = false;
+          (m.items || []).forEach(function(it){
+            var l = linea(it[0], it[1], false); c.appendChild(l.el);
+            if (l.kcal == null) falta = true; else { k += l.kcal; pr += l.prot; }
+          });
+          if (m.nota) c.appendChild(h("p", m.nota, "tip"));
+          c.appendChild(el("p", (falta ? "Más de " : "Unas ") + Math.round(k) + " kcal y " + uno(pr) + " g de proteína", "suma"));
+          tot.kcal += k; tot.prot += pr; tot.falta = tot.falta || falta;
+          tomas.push(c);
         });
-        if (m.nota) c.appendChild(h("p", m.nota, "tip"));
-        c.appendChild(el("p", (falta ? "Más de " : "Unas ") + Math.round(k) + " kcal y " + uno(pr) + " g de proteína", "suma"));
-        tot.kcal += k; tot.prot += pr; tot.falta = tot.falta || falta;
-        tomas.push(c);
-      });
-      var c0 = card("Tu día contando unidades");
-      c0.appendChild(h("p", "Cada línea dice <b>cuántas</b> unidades tomar. Los gramos y las calorías son orientativos: cuando tengas la báscula, pesa alguna vez lo que sueles servirte para afinar el ojo."));
-      c0.appendChild(el("p", "Todo el día: " + (tot.falta ? "más de " : "unas ") + Math.round(tot.kcal) + " kcal y " + uno(tot.prot) + " g de proteína.", "suma"));
-      box.appendChild(c0);
-      tomas.forEach(function(t){ box.appendChild(t); });
-    } else {
-      var cv = card("Tu día contando unidades");
-      cv.appendChild(h("p", "Tu plan en unidades (rebanadas, bolsitas, latas…) aparecerá aquí cuando lo preparemos. Mientras, abajo tienes cuánto es cada unidad de los alimentos de la lista."));
-      box.appendChild(cv);
+        var c0 = card(tituloSP);
+        c0.appendChild(h("p", "Cada línea dice <b>cuántas</b> unidades tomar. Los gramos y las calorías son orientativos: cuando tengas la báscula, pesa alguna vez lo que sueles servirte para afinar el ojo."));
+        c0.appendChild(el("p", "Todo el día: " + (tot.falta ? "más de " : "unas ") + Math.round(tot.kcal) + " kcal y " + uno(tot.prot) + " g de proteína.", "suma"));
+        cajaSP.appendChild(c0);
+        tomas.forEach(function(t){ cajaSP.appendChild(t); });
+      } else {
+        var cv = card(tituloSP);
+        cv.appendChild(h("p", "Tu plan en unidades (rebanadas, bolsitas, latas…) aparecerá aquí cuando lo preparemos. Mientras, abajo tienes cuánto es cada unidad de los alimentos de la lista."));
+        cajaSP.appendChild(cv);
+      }
     }
+    pintarSinPesar(); alCambiarDia.push(pintarSinPesar);
     var cu = card("Cuánto es cada unidad");
     cu.appendChild(h("p", "Lo que pesa y aporta <b>una</b> unidad de cada alimento de la lista.", "sub"));
     K.grupos.forEach(function(gr){

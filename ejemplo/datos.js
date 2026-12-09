@@ -18,7 +18,9 @@ window.PLAN = {
 
   resumen: {
     kpis: [["3 días", "de fuerza por semana"], ["2.300 kcal", "al día, de media"], ["150 g", "de proteína al día"], ["8.000", "pasos al día"]],
-    semana: [["L", "Fuerza A", "t"], ["M", "Paseo"], ["X", "Fuerza B", "t"], ["J", "Paseo"], ["V", "Fuerza C", "t"], ["S", "Libre"], ["D", "Descanso", "x"]],
+    // Días con estas abreviaturas exactas (Lun, Mar, Mié, Jue, Vie, Sáb, Dom): la pestaña Comida las usa para poner
+    // el entrenamiento de cada día bajo su botón; con otras («L», «M»…) no lo encuentra y no sale.
+    semana: [["Lun", "Fuerza A", "t"], ["Mar", "Paseo"], ["Mié", "Fuerza B", "t"], ["Jue", "Paseo"], ["Vie", "Fuerza C", "t"], ["Sáb", "Libre"], ["Dom", "Descanso", "x"]],
     dia: [["8:00", "Desayuno"], ["14:00", "Comida"], ["18:30", "Entreno (L, X, V)"], ["21:00", "Cena"]],
     tipDia: "Ejemplo de consejo del día: si un día no puedes entrenar, muévelo al siguiente hueco libre sin juntar dos días seguidos de piernas.",
     bloques: [{ titulo: "Objetivo de ejemplo", lista: ["Ganar fuerza en los básicos.", "Mantener el peso estable mientras mejora la composición."] }]

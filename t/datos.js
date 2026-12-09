@@ -7,7 +7,7 @@ window.PLAN = {
 
   resumen: {
     kpis: [["4 días", "de fuerza por semana"], ["2.150 kcal", "al día, de media"], ["160 g", "de proteína al día"], ["8.000–10.000", "pasos al día"]],
-    semana: [["L", "Torso A", "t"], ["M", "Pierna A", "t"], ["X", "Caminar"], ["J", "Torso B", "t"], ["V", "Pierna B", "t"], ["S", "Extra opcional o caminar"], ["D", "Descanso", "x"]],
+    semana: [["Lun", "Torso A", "t"], ["Mar", "Pierna A", "t"], ["Mié", "Caminar"], ["Jue", "Torso B", "t"], ["Vie", "Pierna B", "t"], ["Sáb", "Extra opcional o caminar"], ["Dom", "Descanso", "x"]],
     dia: [["Hora fija", "Levantarse · café solo"], ["14:00", "Comida (abre la ventana)"], ["17:00", "Merienda pre-entreno"], ["17:30–18:00", "Entreno (L, M, J, V)"], ["20:30", "Cena"], ["21:30", "Última toma (la ventana cierra a las 22:00)"], ["7–8 h", "de sueño"]],
     tipDia: "Si un día no puedes entrenar, muévelo al siguiente hueco libre sin poner dos días de pierna seguidos. El fin de semana suma, pero no hace falta: el plan está completo de lunes a viernes.",
     bloques: [

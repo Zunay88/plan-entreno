@@ -15,7 +15,7 @@
    - Los gramos de ud son la unidad fácil de contar (rebanada, bolsita, lata, bolsa entera…). El plan de cada persona
      la pide en fracciones si hace falta (0.5 = ½ bolsa). Si la unidad es aproximada, lo dice la nota. */
 window.CATALOGO = {
-  revisado: "2026-12-08",
+  revisado: "2026-12-09",
   fuente: "Etiquetas de la tienda online de Mercadona (fotos del envase), 08/12/2026. Lo fresco, valores medios de tablas de composición. Raciones y frecuencias: AESAN, 2022.",
 
   grupos: [
@@ -73,11 +73,15 @@ window.CATALOGO = {
     m35847: { n: "Bebida láctea açaí y plátano +Proteínas (botellita)", g: "lac", f: "aveces", i: "botella", ud: ["botellita", "botellitas", 280], p: [51, 7.3, 4.2, 0.4], est: "tal cual", fu: "etiqueta", nota: "Una botellita: 142 kcal y 20 g de proteína." },
     m21333: { n: "Bebida láctea fresa +Proteínas (botellita)", g: "lac", f: "aveces", i: "botella", ud: ["botellita", "botellitas", 280], p: [50, 7.2, 4.2, 0.4], est: "tal cual", fu: "etiqueta", nota: "Una botellita: 140 kcal y 20 g de proteína." },
     m51230: { n: "Mozzarella fresca «light»", g: "lac", f: "aveces", i: "huevo", ud: ["bola", "bolas", 125], p: [153, 17, 1, 9], est: "escurrido", fu: "etiqueta", nota: "«Light» solo frente a la normal: una bola son 191 kcal y 7,5 g de grasa saturada." },
+    m10380: { n: "Leche entera", g: "lac", f: "diario", i: "vaso", ud: ["vaso", "vasos", 250], p: [63, 3.1, 4.6, 3.6], est: "tal cual", fu: "etiqueta", nota: "Brik de 1 L. Valores por 100 ml (un vaso de 250 ml: 158 kcal). Es la base del kéfir casero." },
+    m10382: { n: "Leche semidesnatada", g: "lac", f: "diario", i: "vaso", ud: ["vaso", "vasos", 250], p: [46, 3.1, 4.8, 1.6], est: "tal cual", fu: "etiqueta", nota: "Brik de 1 L. Valores por 100 ml (un vaso de 250 ml: 115 kcal)." },
+    kefir_casero: { n: "Kéfir casero de leche entera (48 h)", g: "lac", f: "diario", i: "vaso", ud: ["vaso", "vasos", 250], p: [58, 3.2, 3, 3.6], est: "tal cual", fu: "tablas", nota: "Estimación, no etiqueta: leche entera Hacendado fermentada con nódulos 48 h. La fermentación gasta parte de la lactosa (aquí, un tercio menos de hidratos); proteína y grasa casi no cambian. Un vaso de 250 ml: unas 145 kcal." },
     m51110: { n: "Queso rallado mozzarella para pizza", g: "lac", f: "aveces", i: "punado", ud: ["puñado pequeño", "puñados pequeños", 20], p: [283, 21, 2.5, 21], est: "tal cual", fu: "etiqueta", nota: "Puñado aproximado. 13 g de grasa saturada por 100 g: poco cunde mucho." },
 
     // Pan, pasta y otros hidratos
     m14961: { n: "Pan de molde de espelta 100% integral", g: "hc", f: "diario", i: "rebanada", ud: ["rebanada", "rebanadas", 34], p: [240, 12, 35, 4.1], est: "tal cual", fu: "etiqueta" },
     m82302: { n: "Pan de molde con 55% de centeno", g: "hc", f: "diario", i: "rebanada", ud: ["rebanada", "rebanadas", 45], p: [265, 10, 35, 7.8], est: "tal cual", fu: "etiqueta", nota: "Su rebanada pesa más que la de espelta: 119 kcal frente a 82." },
+    m5184:  { n: "Arroz integral largo", g: "hc", f: "diario", i: "plato", ud: ["plato normal", "platos normales", 70], p: [350, 7.6, 72, 2.8], est: "en seco", fu: "etiqueta", nota: "Vaporizado integral: unos 35 min de cocción. Un plato normal son 60–80 g en seco (AESAN). Cuece para varios días y guárdalo en la nevera." },
     m40339: { n: "Panecillos", g: "hc", f: "aveces", i: "rebanada", ud: ["panecillo", "panecillos", 45], p: [259, 8.2, 53, 1.1], est: "tal cual", fu: "etiqueta", nota: "Harina refinada: 117 kcal y poca fibra." },
     m82150: { n: "Pan tostado con copos de avena (Wasa)", g: "hc", f: "diario", i: "rebanada", ud: ["rebanada", "rebanadas", 17.5], p: [370, 12, 63, 5.6], est: "tal cual", fu: "etiqueta", nota: "Una rebanada: 65 kcal y 1,8 g de fibra." },
     m86341: { n: "Copos de avena", g: "hc", f: "diario", i: "cuchara", ud: ["cucharada sopera", "cucharadas soperas", 10], p: [375, 14, 59, 7], est: "en seco", fu: "etiqueta", nota: "Cucharada aproximada: 4 cucharadas soperas son unos 40 g (147 kcal). Pésala la primera vez." },

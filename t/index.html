@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi plan</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi plan">
+<meta name="theme-color" content="#0f766e">
+</head>
+<body>
+<p style="padding:20px;font-family:system-ui,sans-serif">Cargando el plan…</p>
+<script>
+/* Cargador. GitHub Pages deja cada fichero 10 min en la caché del navegador y no deja cambiarlo. Por eso se pide
+   ../comun/version.json sin caché y los ficheros se cargan con ?v=<versión>: al publicar se cambia esa versión y el
+   navegador los vuelve a pedir. Sin conexión, usa la última versión conocida (la que tiene en la caché).
+   ARCHIVOS: lo que carga, en orden. Sin la línea de catalogo.js, la pestaña Comida se ve como antes. */
+(function(){
+  "use strict";
+  var ARCHIVOS = ["../comun/plan.css", "../comun/catalogo.js", "datos.js", "../comun/plan.js"];
+  var CLAVE = "plan-version";
+  window.leerVersion = function(){
+    return fetch("../comun/version.json", { cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(j){ if (!j || typeof j.v !== "string" || !j.v) throw new Error("version.json sin v"); return j.v; });
+  };
+  var hecho = false;
+  function cargar(v){
+    if (hecho) return; hecho = true;
+    window.PLAN_VERSION = v;
+    var q = v ? "?v=" + encodeURIComponent(v) : "";
+    ARCHIVOS.forEach(function(a){
+      var e;
+      if (/\.css$/.test(a)) { e = document.createElement("link"); e.rel = "stylesheet"; e.href = a + q; document.head.appendChild(e); }
+      else { e = document.createElement("script"); e.src = a + q; e.async = false; document.body.appendChild(e); }
+    });
+  }
+  var guardada = "";
+  try { guardada = localStorage.getItem(CLAVE) || ""; } catch(e) {}
+  setTimeout(function(){ cargar(guardada); }, 3000);
+  try {
+    window.leerVersion().then(function(v){
+      try { localStorage.setItem(CLAVE, v); } catch(e) {}
+      cargar(v);
+    }, function(){ cargar(guardada); });
+  } catch(e) { cargar(guardada); }
+})();
+</script>
+</body>
+</html>
